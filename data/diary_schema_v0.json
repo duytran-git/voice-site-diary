@@ -1,0 +1,281 @@
+{
+  "schema_name": "voice-site-diary / daily site diary",
+  "version": "0.2",
+  "language": "en",
+  "credits": "Field list adapted from the GAIK toolkit construction diary prompt (MIT License, https://github.com/GAIK-project/gaik-toolkit). Work phases rewritten for general building construction.",
+  "notes_for_reviewer": [
+    "15 fields. Signatures, week number and supervisor's remarks from GAIK were removed (not needed for v1).",
+    "Every extracted value carries provenance: source_quote + status. Nothing without a source may be marked confirmed.",
+    "Fields marked required=true trigger a follow-up question when missing.",
+    "v0.2: reviewed by Duy on 10.12.2026 (review/dev_v0_review_log.md). Provenance simplified to block level; two work phases added; rules R1-R7 added."
+  ],
+  "provenance": {
+    "description": "Attached at block level: each top-level field object, each list item (work task, delay, delivery, inspection, instruction).",
+    "properties": {
+      "source_quote": "Exact words from the transcript (string, or list of strings when facts come from several places). Empty when nothing in the transcript supports the block.",
+      "followup_quote": "Exact words from the follow-up answer, when used.",
+      "from_metadata": "Date only: list of parts (e.g. ['year']) taken from the recording file's metadata instead of speech."
+    },
+    "unconfirmed_rule": "A block with empty source_quote and no followup_quote is unconfirmed."
+  },
+  "fields": [
+    {
+      "id": "date",
+      "label": "Date",
+      "type": "date (dd.mm.yyyy)",
+      "required": true
+    },
+    {
+      "id": "site",
+      "label": "Site / project",
+      "type": "string",
+      "required": true
+    },
+    {
+      "id": "author",
+      "label": "Reported by",
+      "type": "string (name or role)",
+      "required": true
+    },
+    {
+      "id": "weather",
+      "label": "Weather",
+      "required": true,
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "type": "string",
+          "required": true,
+          "example": "light snow"
+        },
+        "temperature_c": {
+          "type": "number",
+          "required": true
+        },
+        "wind_ms": {
+          "type": "number",
+          "required": false
+        }
+      }
+    },
+    {
+      "id": "personnel",
+      "label": "Personnel on site",
+      "required": true,
+      "type": "object",
+      "properties": {
+        "own_supervisors": {
+          "type": "integer"
+        },
+        "own_workers": {
+          "type": "integer"
+        },
+        "subcontractors": {
+          "type": "list",
+          "items": {
+            "company_or_trade": "string",
+            "workers": "integer"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "required": true,
+          "rule": "Use the stated total. If none is stated, compute only from stated counts and mark the total as computed."
+        }
+      }
+    },
+    {
+      "id": "work_performed",
+      "label": "Work performed",
+      "required": true,
+      "type": "list",
+      "items": {
+        "what": {
+          "type": "string",
+          "required": true
+        },
+        "who": {
+          "type": "string (crew/company + headcount)",
+          "required": true
+        },
+        "equipment_materials": {
+          "type": "string",
+          "required": true
+        },
+        "duration_hours": {
+          "type": "number",
+          "required": true,
+          "rule": "'From X to Y' = clock time, no lunch deduction."
+        },
+        "location": {
+          "type": "string (building / floor / grid line)",
+          "required": false,
+          "note": "Recommended. Used later by V5-lite."
+        },
+        "work_phase": {
+          "type": "enum",
+          "values_ref": "work_phases"
+        },
+        "phase_status": {
+          "type": "enum",
+          "values": [
+            "started",
+            "ongoing",
+            "completed",
+            "interrupted"
+          ],
+          "rule": "Fill only when stated ('started', 'finished', 'done', 'still ongoing', 'half done', 'continue tomorrow'). Otherwise leave empty."
+        }
+      },
+      "completeness_rule": "Each task must answer: what, who, with what (equipment/materials), how long."
+    },
+    {
+      "id": "deviations_delays",
+      "label": "Deviations and delays",
+      "required": false,
+      "type": "list",
+      "items": {
+        "description": {
+          "type": "string",
+          "required": true
+        },
+        "cause": {
+          "type": "string",
+          "required": true
+        },
+        "impact_hours": {
+          "type": "number",
+          "required": true,
+          "unit": "Hours the affected work was delayed or lost (clock time), not person-hours. 0 is valid when stated that no work stopped."
+        },
+        "affected_work": {
+          "type": "string",
+          "required": false
+        },
+        "notified_to": {
+          "type": "string",
+          "required": false
+        }
+      },
+      "completeness_rule": "Optional as a field, but if a delay is mentioned, cause and impact become required."
+    },
+    {
+      "id": "safety",
+      "label": "Safety",
+      "required": true,
+      "type": "object",
+      "properties": {
+        "incidents": {
+          "type": "string"
+        },
+        "near_misses": {
+          "type": "string"
+        },
+        "toolbox_talk": {
+          "type": "string"
+        }
+      },
+      "completeness_rule": "Must be stated explicitly, even as 'no incidents'. Silence is not 'no incidents'. Stating incidents (e.g. 'no incidents', 'nobody got hurt') is enough; near_misses then stays empty, not 'none'."
+    },
+    {
+      "id": "inspections",
+      "label": "Inspections",
+      "required": false,
+      "type": "list",
+      "items": {
+        "type": "string",
+        "inspector": "string",
+        "result": "string"
+      }
+    },
+    {
+      "id": "instructions_received",
+      "label": "Instructions received",
+      "required": false,
+      "type": "list",
+      "items": {
+        "from": "string (client supervisor / designer / authority)",
+        "form": "verbal | written",
+        "content": "string"
+      },
+      "note": "Verbal instructions matter most in disputes."
+    },
+    {
+      "id": "deliveries",
+      "label": "Deliveries",
+      "required": false,
+      "type": "list",
+      "items": {
+        "material": "string",
+        "quantity": "string",
+        "supplier": "string",
+        "on_time": "boolean"
+      }
+    },
+    {
+      "id": "equipment_on_site",
+      "label": "Plant / equipment on site",
+      "required": false,
+      "type": "list",
+      "items": "string",
+      "note": "Plant and machinery only (cranes, lifts, pumps, winches, hoists, welding machines). No hand tools."
+    },
+    {
+      "id": "unusual_events",
+      "label": "Unusual events",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "id": "next_day_plan",
+      "label": "Plan for tomorrow",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "id": "attachments",
+      "label": "Attachments",
+      "required": false,
+      "type": "string",
+      "example": "6 photos"
+    }
+  ],
+  "work_phases": [
+    "Site preparation",
+    "Demolition and strip-out",
+    "Earthworks and excavation",
+    "Foundations",
+    "Cast-in-place concrete frame",
+    "Precast element installation",
+    "Steel frame",
+    "Roofing",
+    "Facade and envelope",
+    "Windows and doors",
+    "Winter protection and heating",
+    "Moisture control and drying",
+    "Interior partitions",
+    "MEP rough-in (HVAC, plumbing, electrical)",
+    "Waterproofing (wet rooms)",
+    "Screeding and flooring",
+    "Painting and finishing",
+    "Fixtures and installations",
+    "Landscaping",
+    "Cleaning and handover",
+    "Temporary works and site protection"
+  ],
+  "extraction_rules": [
+    "Use only information explicitly stated in the transcript or in follow-up answers.",
+    "Personal opinions and blame are not diary facts: leave them out.",
+    "If the speaker corrects themselves, use the latest statement.",
+    "Numbers as digits.",
+    "A missing required value is left empty with status = unconfirmed and produces a follow-up question.",
+    "Ask at most 3 follow-up questions per diary, in one round. Prioritise: safety, personnel total, delay cause/impact, task duration, weather temperature.",
+    "R1: If the year or month is not spoken, take it from the recording metadata and list it in date.from_metadata. Never guess.",
+    "R6: 'From X to Y' durations are clock time, no lunch deduction.",
+    "R7: Obvious speech-recognition errors may be corrected in values (e.g. 'killed water' -> 'chilled water'); source_quote stays verbatim. If not obvious, ask."
+  ],
+  "work_phase_notes": {
+    "Temporary works and site protection": "Fall protection, edge protection, floor protection, temporary fences and other temporary works not related to weather.",
+    "Winter protection and heating": "Everything that protects work from weather (tents, tarps, heating mats, heating)."
+  }
+}

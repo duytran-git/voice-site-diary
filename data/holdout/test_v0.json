@@ -1,0 +1,2387 @@
+{
+  "version": "0.1-draft",
+  "schema": "data/schema/diary_schema_v0.json",
+  "split": "test",
+  "note": "Synthetic data. Fictional sites and companies. Drafted by Claude; gold answers must be reviewed by a construction professional before use. Do not tune prompts on the test split.",
+  "scenarios": [
+    {
+      "id": "test-001",
+      "split": "test",
+      "category": "complete",
+      "description": "Steel frame completed, roof sheeting started. Nothing to ask.",
+      "transcript": "Monday the fourth of January 2027, Kerava logistics hall, Tomas. Minus nine, overcast, wind three metres per second. Me, two own workers, Sub-H Steel six erectors and Sub-J Roofing four men, thirteen in total. Sub-H Steel finished the roof trusses on axis 15 to 18, six men, eight hours, mobile crane and two boom lifts, steel frame complete. Sub-J Roofing started the roof sheeting from axis 1, four men, seven hours, with a telehandler and screw guns. Our two workers set out the floor slab levels with a laser level, six hours. Deliveries: forty roof sheets at eight, on time. Toolbox talk on working at height, no incidents, no near misses. Tomorrow the roofers continue.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [],
+      "gold_diary": {
+        "date": {
+          "value": "04.01.2027",
+          "source_quote": "Monday the fourth of January 2027"
+        },
+        "site": {
+          "value": "Kerava logistics hall",
+          "source_quote": "Kerava logistics hall"
+        },
+        "author": {
+          "value": "Tomas",
+          "source_quote": "Tomas"
+        },
+        "weather": {
+          "conditions": "overcast",
+          "temperature_c": -9,
+          "wind_ms": 3,
+          "source_quote": "Minus nine, overcast, wind three metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-H Steel",
+              "workers": 6
+            },
+            {
+              "company_or_trade": "Sub-J Roofing",
+              "workers": 4
+            }
+          ],
+          "total": 13,
+          "source_quote": "Me, two own workers, Sub-H Steel six erectors and Sub-J Roofing four men, thirteen in total"
+        },
+        "work_performed": [
+          {
+            "what": "Roof truss erection, axis 15-18 (steel frame complete)",
+            "who": "Sub-H Steel, 6 workers",
+            "equipment_materials": "mobile crane, 2 boom lifts",
+            "duration_hours": 8,
+            "location": "Axis 15-18",
+            "work_phase": "Steel frame",
+            "phase_status": "completed",
+            "source_quote": "Sub-H Steel finished the roof trusses on axis 15 to 18, six men, eight hours, mobile crane and two boom lifts, steel frame complete"
+          },
+          {
+            "what": "Roof sheeting from axis 1",
+            "who": "Sub-J Roofing, 4 workers",
+            "equipment_materials": "telehandler, screw guns",
+            "duration_hours": 7,
+            "location": "Roof, from axis 1",
+            "work_phase": "Roofing",
+            "phase_status": "started",
+            "source_quote": "Sub-J Roofing started the roof sheeting from axis 1, four men, seven hours, with a telehandler and screw guns"
+          },
+          {
+            "what": "Setting out floor slab levels",
+            "who": "Own workers, 2",
+            "equipment_materials": "laser level",
+            "duration_hours": 6,
+            "location": "Floor slab area",
+            "work_phase": "",
+            "phase_status": "",
+            "source_quote": "Our two workers set out the floor slab levels with a laser level, six hours",
+            "note": "No clear work phase."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "working at height",
+          "source_quote": "Toolbox talk on working at height, no incidents, no near misses"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "roof sheets",
+            "quantity": "40",
+            "supplier": "",
+            "on_time": true,
+            "source_quote": "forty roof sheets at eight, on time"
+          }
+        ],
+        "equipment_on_site": [
+          "mobile crane",
+          "2 boom lifts",
+          "telehandler"
+        ],
+        "unusual_events": "",
+        "next_day_plan": {
+          "value": "Roofers continue",
+          "source_quote": "Tomorrow the roofers continue"
+        },
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-002",
+      "split": "test",
+      "category": "complete",
+      "description": "Windows, roof flashings, moisture protection; authority inspection. Nothing to ask.",
+      "transcript": "Tuesday fifth of January 2027, Lehtola school extension, Jussi. Plus one, rain, wind six metres per second. On site me, four of our carpenters and Sub-K Windows with three installers, eight people total. Sub-K Windows installed fourteen windows on the north facade, three men, eight hours, with the telehandler and a glass vacuum lifter. Our carpenters fixed the roof edge flashings on the gym, four men, five hours, from the scaffold with hand tools, and then three hours on moisture protection, covering the window openings that are not yet installed with plastic and battens. The building inspector from the city did the structural frame inspection, approved, recorded in the inspection document. Toolbox talk on slippery scaffolds, no incidents.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [],
+      "gold_diary": {
+        "date": {
+          "value": "05.01.2027",
+          "source_quote": "Tuesday fifth of January 2027"
+        },
+        "site": {
+          "value": "Lehtola school extension",
+          "source_quote": "Lehtola school extension"
+        },
+        "author": {
+          "value": "Jussi",
+          "source_quote": "Jussi"
+        },
+        "weather": {
+          "conditions": "rain",
+          "temperature_c": 1,
+          "wind_ms": 6,
+          "source_quote": "Plus one, rain, wind six metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 4,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-K Windows",
+              "workers": 3
+            }
+          ],
+          "total": 8,
+          "source_quote": "me, four of our carpenters and Sub-K Windows with three installers, eight people total"
+        },
+        "work_performed": [
+          {
+            "what": "Window installation, 14 windows",
+            "who": "Sub-K Windows, 3 workers",
+            "equipment_materials": "telehandler, glass vacuum lifter",
+            "duration_hours": 8,
+            "location": "North facade",
+            "work_phase": "Windows and doors",
+            "phase_status": "",
+            "source_quote": "Sub-K Windows installed fourteen windows on the north facade, three men, eight hours, with the telehandler and a glass vacuum lifter"
+          },
+          {
+            "what": "Roof edge flashings, gym",
+            "who": "Own carpenters, 4",
+            "equipment_materials": "scaffold, hand tools",
+            "duration_hours": 5,
+            "location": "Gym roof edge",
+            "work_phase": "Roofing",
+            "phase_status": "",
+            "source_quote": "Our carpenters fixed the roof edge flashings on the gym, four men, five hours, from the scaffold with hand tools"
+          },
+          {
+            "what": "Moisture protection of window openings",
+            "who": "Own carpenters, 4",
+            "equipment_materials": "plastic, battens",
+            "duration_hours": 3,
+            "location": "Uninstalled window openings",
+            "work_phase": "Moisture control and drying",
+            "phase_status": "",
+            "source_quote": "three hours on moisture protection, covering the window openings that are not yet installed with plastic and battens"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "slippery scaffolds",
+          "source_quote": "Toolbox talk on slippery scaffolds, no incidents"
+        },
+        "inspections": [
+          {
+            "type": "structural frame inspection",
+            "inspector": "city building inspector",
+            "result": "approved, recorded in inspection document",
+            "source_quote": "The building inspector from the city did the structural frame inspection, approved, recorded in the inspection document"
+          }
+        ],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "telehandler",
+          "glass vacuum lifter",
+          "scaffold"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-003",
+      "split": "test",
+      "category": "complete",
+      "description": "Extreme cold; temporary heating; stair core pour. Nothing to ask.",
+      "transcript": "Thursday seventh January 2027, Koivurinne Block A, Mikko. Minus eighteen, clear, no wind at all. Two supervisors, six carpenters of ours, three from Sub-L Heating. Eleven total. Sub-L Heating set up two diesel heaters and the temporary heating ducts for floors three and four, three men, six hours. Our carpenters cast the floor four stair core walls, six men, eight hours, with the concrete pump and heating mats, sixteen cubic metres, done. Deliveries: concrete, two trucks, sixteen cubic metres, on time at eight, and two thousand litres of heating fuel at noon. Safety: toolbox talk on cold work and carbon monoxide risk from heaters, no incidents, no near misses. Concrete temperature monitoring starts tonight.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [],
+      "gold_diary": {
+        "date": {
+          "value": "07.01.2027",
+          "source_quote": "Thursday seventh January 2027"
+        },
+        "site": {
+          "value": "Koivurinne Block A",
+          "source_quote": "Koivurinne Block A"
+        },
+        "author": {
+          "value": "Mikko",
+          "source_quote": "Mikko"
+        },
+        "weather": {
+          "conditions": "clear",
+          "temperature_c": -18,
+          "wind_ms": 0,
+          "source_quote": "Minus eighteen, clear, no wind at all"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 6,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-L Heating",
+              "workers": 3
+            }
+          ],
+          "total": 11,
+          "source_quote": "Two supervisors, six carpenters of ours, three from Sub-L Heating. Eleven total"
+        },
+        "work_performed": [
+          {
+            "what": "Temporary heating setup (2 diesel heaters, ducts) for floors 3-4",
+            "who": "Sub-L Heating, 3 workers",
+            "equipment_materials": "2 diesel heaters, temporary heating ducts",
+            "duration_hours": 6,
+            "location": "Floors 3-4",
+            "work_phase": "Winter protection and heating",
+            "phase_status": "",
+            "source_quote": "Sub-L Heating set up two diesel heaters and the temporary heating ducts for floors three and four, three men, six hours"
+          },
+          {
+            "what": "Stair core walls cast, floor 4 (16 m3)",
+            "who": "Own carpenters, 6",
+            "equipment_materials": "concrete pump, heating mats, concrete 16 m3",
+            "duration_hours": 8,
+            "location": "Floor 4, stair core",
+            "work_phase": "Cast-in-place concrete frame",
+            "phase_status": "completed",
+            "source_quote": "Our carpenters cast the floor four stair core walls, six men, eight hours, with the concrete pump and heating mats, sixteen cubic metres, done"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "cold work and carbon monoxide risk from heaters",
+          "source_quote": "toolbox talk on cold work and carbon monoxide risk from heaters, no incidents, no near misses"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "concrete",
+            "quantity": "2 trucks, 16 m3",
+            "supplier": "",
+            "on_time": true,
+            "source_quote": "concrete, two trucks, sixteen cubic metres, on time at eight"
+          },
+          {
+            "material": "heating fuel",
+            "quantity": "2000 l",
+            "supplier": "",
+            "on_time": null,
+            "source_quote": "two thousand litres of heating fuel at noon"
+          }
+        ],
+        "equipment_on_site": [
+          "2 diesel heaters",
+          "concrete pump"
+        ],
+        "unusual_events": "",
+        "next_day_plan": {
+          "value": "Concrete temperature monitoring starts tonight",
+          "source_quote": "Concrete temperature monitoring starts tonight"
+        },
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-004",
+      "split": "test",
+      "category": "complete",
+      "description": "Wet room waterproofing, lighting, painting; safety walk finding. Nothing to ask.",
+      "transcript": "Friday the eighth of January 2027, Satamakatu office renovation, Anna. Minus five, light snow. Me, three own workers, Sub-I Electric with four, Sub-M Plumbing with two. Ten in total. Sub-M Plumbing did waterproofing of the two new toilets on floor two, two men, seven hours, liquid membrane and reinforcement tape, first coat done. Sub-I Electric installed ceiling light fittings in the east wing, four men, eight hours, from scaffold towers, about half done. Our workers painted the corridor walls on floor three, three men, eight hours, rollers and a spray machine, first coat. Safety walk on Friday as usual, one damaged extension cable removed from use, no incidents. Next week the ceiling boards.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [],
+      "gold_diary": {
+        "date": {
+          "value": "08.01.2027",
+          "source_quote": "Friday the eighth of January 2027"
+        },
+        "site": {
+          "value": "Satamakatu office renovation",
+          "source_quote": "Satamakatu office renovation"
+        },
+        "author": {
+          "value": "Anna",
+          "source_quote": "Anna"
+        },
+        "weather": {
+          "conditions": "light snow",
+          "temperature_c": -5,
+          "wind_ms": null,
+          "source_quote": "Minus five, light snow"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-I Electric",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-M Plumbing",
+              "workers": 2
+            }
+          ],
+          "total": 10,
+          "source_quote": "Me, three own workers, Sub-I Electric with four, Sub-M Plumbing with two. Ten in total"
+        },
+        "work_performed": [
+          {
+            "what": "Waterproofing of 2 new toilets (first coat)",
+            "who": "Sub-M Plumbing, 2 workers",
+            "equipment_materials": "liquid membrane, reinforcement tape",
+            "duration_hours": 7,
+            "location": "Floor 2, toilets",
+            "work_phase": "Waterproofing (wet rooms)",
+            "phase_status": "ongoing",
+            "source_quote": "Sub-M Plumbing did waterproofing of the two new toilets on floor two, two men, seven hours, liquid membrane and reinforcement tape, first coat done"
+          },
+          {
+            "what": "Ceiling light fittings (about half done)",
+            "who": "Sub-I Electric, 4 workers",
+            "equipment_materials": "scaffold towers",
+            "duration_hours": 8,
+            "location": "East wing",
+            "work_phase": "Fixtures and installations",
+            "phase_status": "ongoing",
+            "source_quote": "Sub-I Electric installed ceiling light fittings in the east wing, four men, eight hours, from scaffold towers, about half done"
+          },
+          {
+            "what": "Corridor wall painting (first coat)",
+            "who": "Own workers, 3",
+            "equipment_materials": "rollers, spray machine",
+            "duration_hours": 8,
+            "location": "Floor 3, corridor",
+            "work_phase": "Painting and finishing",
+            "phase_status": "ongoing",
+            "source_quote": "Our workers painted the corridor walls on floor three, three men, eight hours, rollers and a spray machine, first coat"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "",
+          "source_quote": "no incidents"
+        },
+        "inspections": [
+          {
+            "type": "weekly safety walk",
+            "inspector": "site team",
+            "result": "one damaged extension cable removed from use",
+            "source_quote": "Safety walk on Friday as usual, one damaged extension cable removed from use"
+          }
+        ],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "scaffold towers",
+          "spray machine"
+        ],
+        "unusual_events": "",
+        "next_day_plan": {
+          "value": "Ceiling boards next week",
+          "source_quote": "Next week the ceiling boards"
+        },
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-005",
+      "split": "test",
+      "category": "complete",
+      "description": "Five parties on site, four tasks. Nothing to ask.",
+      "transcript": "Monday eleventh January 2027, Northbyte data centre hall 2, Sara. Minus eleven, cloudy, wind four metres per second. Two supervisors, two own workers, Sub-E Power eight, Sub-F Cooling three, Sub-N Fire with two installers. Seventeen total. Sub-E Power installed the busbar trunking in the white space, eight men, nine hours, with scissor lifts. Sub-F Cooling connected the CRAH units to the chilled water pipes, three men, eight hours, pipe tools and a pallet jack. Sub-N Fire started the gas suppression piping, two men, six hours, threading machine and scissor lift. Our two workers did fire stopping of cable penetrations, eight hours, with fire sealant and mineral wool. Delivery: two CRAH units at ten, on time. Toolbox talk about working near energised equipment, no incidents.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [],
+      "gold_diary": {
+        "date": {
+          "value": "11.01.2027",
+          "source_quote": "Monday eleventh January 2027"
+        },
+        "site": {
+          "value": "Northbyte data centre hall 2",
+          "source_quote": "Northbyte data centre hall 2"
+        },
+        "author": {
+          "value": "Sara",
+          "source_quote": "Sara"
+        },
+        "weather": {
+          "conditions": "cloudy",
+          "temperature_c": -11,
+          "wind_ms": 4,
+          "source_quote": "Minus eleven, cloudy, wind four metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-E Power",
+              "workers": 8
+            },
+            {
+              "company_or_trade": "Sub-F Cooling",
+              "workers": 3
+            },
+            {
+              "company_or_trade": "Sub-N Fire",
+              "workers": 2
+            }
+          ],
+          "total": 17,
+          "source_quote": "Two supervisors, two own workers, Sub-E Power eight, Sub-F Cooling three, Sub-N Fire with two installers. Seventeen total"
+        },
+        "work_performed": [
+          {
+            "what": "Busbar trunking installation",
+            "who": "Sub-E Power, 8 workers",
+            "equipment_materials": "scissor lifts",
+            "duration_hours": 9,
+            "location": "White space",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-E Power installed the busbar trunking in the white space, eight men, nine hours, with scissor lifts"
+          },
+          {
+            "what": "CRAH units connected to chilled water",
+            "who": "Sub-F Cooling, 3 workers",
+            "equipment_materials": "pipe tools, pallet jack",
+            "duration_hours": 8,
+            "location": "",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-F Cooling connected the CRAH units to the chilled water pipes, three men, eight hours, pipe tools and a pallet jack"
+          },
+          {
+            "what": "Gas suppression piping",
+            "who": "Sub-N Fire, 2 workers",
+            "equipment_materials": "threading machine, scissor lift",
+            "duration_hours": 6,
+            "location": "",
+            "work_phase": "",
+            "phase_status": "started",
+            "source_quote": "Sub-N Fire started the gas suppression piping, two men, six hours, threading machine and scissor lift",
+            "note": "Fire suppression: no clear match in the phase list (reviewer to decide)."
+          },
+          {
+            "what": "Fire stopping of cable penetrations",
+            "who": "Own workers, 2",
+            "equipment_materials": "fire sealant, mineral wool",
+            "duration_hours": 8,
+            "location": "Cable penetrations",
+            "work_phase": "",
+            "phase_status": "",
+            "source_quote": "Our two workers did fire stopping of cable penetrations, eight hours, with fire sealant and mineral wool",
+            "note": "No clear work phase."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "working near energised equipment",
+          "source_quote": "Toolbox talk about working near energised equipment, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "CRAH units",
+            "quantity": "2",
+            "supplier": "",
+            "on_time": true,
+            "source_quote": "two CRAH units at ten, on time"
+          }
+        ],
+        "equipment_on_site": [
+          "scissor lifts",
+          "pallet jack",
+          "threading machine"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-006",
+      "split": "test",
+      "category": "complete",
+      "description": "Wind stoppage with stated cause and impact; written instruction from client. Nothing to ask.",
+      "transcript": "Tuesday twelfth January 2027, Kerava logistics hall, Tomas. Minus four, heavy snow, wind eight metres per second. Me, two own workers, Sub-J Roofing four. Seven people. Sub-J Roofing worked on the roof sheeting with the telehandler and screw guns, but because of the wind we stopped it at eleven, after three hours, so the roofers lost about five hours of sheeting. The roofers then spent four hours clearing snow from the roof and securing the loose sheets with straps, from the telehandler basket. Our two workers ploughed the site roads with the wheel loader, five hours, and gritted the walkways. The client's project manager, Pekka, asked in writing by email that the loading dock doors be changed to the wider type, we forwarded it to design. Toolbox talk on snow loads, no incidents.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [],
+      "gold_diary": {
+        "date": {
+          "value": "12.01.2027",
+          "source_quote": "Tuesday twelfth January 2027"
+        },
+        "site": {
+          "value": "Kerava logistics hall",
+          "source_quote": "Kerava logistics hall"
+        },
+        "author": {
+          "value": "Tomas",
+          "source_quote": "Tomas"
+        },
+        "weather": {
+          "conditions": "heavy snow",
+          "temperature_c": -4,
+          "wind_ms": 8,
+          "source_quote": "Minus four, heavy snow, wind eight metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-J Roofing",
+              "workers": 4
+            }
+          ],
+          "total": 7,
+          "source_quote": "Me, two own workers, Sub-J Roofing four. Seven people"
+        },
+        "work_performed": [
+          {
+            "what": "Roof sheeting (stopped at 11:00 due to wind)",
+            "who": "Sub-J Roofing, 4 workers",
+            "equipment_materials": "telehandler, screw guns",
+            "duration_hours": 3,
+            "location": "Roof",
+            "work_phase": "Roofing",
+            "phase_status": "interrupted",
+            "source_quote": "Sub-J Roofing worked on the roof sheeting with the telehandler and screw guns, but because of the wind we stopped it at eleven, after three hours"
+          },
+          {
+            "what": "Snow clearing and securing loose sheets",
+            "who": "Sub-J Roofing, 4 workers",
+            "equipment_materials": "telehandler basket, straps",
+            "duration_hours": 4,
+            "location": "Roof",
+            "work_phase": "",
+            "phase_status": "",
+            "source_quote": "The roofers then spent four hours clearing snow from the roof and securing the loose sheets with straps, from the telehandler basket",
+            "note": "No clear work phase."
+          },
+          {
+            "what": "Ploughing site roads and gritting walkways",
+            "who": "Own workers, 2",
+            "equipment_materials": "wheel loader, grit",
+            "duration_hours": 5,
+            "location": "Site roads and walkways",
+            "work_phase": "",
+            "phase_status": "",
+            "source_quote": "Our two workers ploughed the site roads with the wheel loader, five hours, and gritted the walkways",
+            "note": "No clear work phase."
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Roof sheeting stopped at 11:00",
+            "cause": "Wind (8 m/s) and heavy snow",
+            "impact_hours": 5,
+            "affected_work": "Roof sheeting",
+            "notified_to": "",
+            "source_quote": "because of the wind we stopped it at eleven, after three hours, so the roofers lost about five hours of sheeting"
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "snow loads",
+          "source_quote": "Toolbox talk on snow loads, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [
+          {
+            "from": "Client's project manager (Pekka)",
+            "form": "written",
+            "content": "Change loading dock doors to the wider type; forwarded to design",
+            "source_quote": "The client's project manager, Pekka, asked in writing by email that the loading dock doors be changed to the wider type, we forwarded it to design"
+          }
+        ],
+        "deliveries": [],
+        "equipment_on_site": [
+          "telehandler",
+          "wheel loader"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-007",
+      "split": "test",
+      "category": "complete",
+      "description": "Screed, roof hatches, partitions; moisture measurement. Nothing to ask.",
+      "transcript": "Wednesday the thirteenth of January 2027, Lehtola school extension, Jussi. Minus seven, sunny, light wind, two metres per second. Me, four carpenters, Sub-O Screed with three men and Sub-G Roofing with two. Ten total. Sub-O Screed poured the floor screed in classrooms one to three, three men, eight hours, screed pump and a power float. Sub-G Roofing installed the roof hatches and safety rails on the gym roof, two men, five hours, with the crane. Our carpenters built the interior partition frames in the corridor, four men, eight hours, steel studs and a laser, started today. The moisture consultant measured the gym slab, results within the limit, drying continues. Toolbox talk on dust and screed chemicals, no incidents.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [],
+      "gold_diary": {
+        "date": {
+          "value": "13.01.2027",
+          "source_quote": "Wednesday the thirteenth of January 2027"
+        },
+        "site": {
+          "value": "Lehtola school extension",
+          "source_quote": "Lehtola school extension"
+        },
+        "author": {
+          "value": "Jussi",
+          "source_quote": "Jussi"
+        },
+        "weather": {
+          "conditions": "sunny",
+          "temperature_c": -7,
+          "wind_ms": 2,
+          "source_quote": "Minus seven, sunny, light wind, two metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 4,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-O Screed",
+              "workers": 3
+            },
+            {
+              "company_or_trade": "Sub-G Roofing",
+              "workers": 2
+            }
+          ],
+          "total": 10,
+          "source_quote": "Me, four carpenters, Sub-O Screed with three men and Sub-G Roofing with two. Ten total"
+        },
+        "work_performed": [
+          {
+            "what": "Floor screed, classrooms 1-3",
+            "who": "Sub-O Screed, 3 workers",
+            "equipment_materials": "screed pump, power float",
+            "duration_hours": 8,
+            "location": "Classrooms 1-3",
+            "work_phase": "Screeding and flooring",
+            "phase_status": "",
+            "source_quote": "Sub-O Screed poured the floor screed in classrooms one to three, three men, eight hours, screed pump and a power float"
+          },
+          {
+            "what": "Roof hatches and safety rails, gym",
+            "who": "Sub-G Roofing, 2 workers",
+            "equipment_materials": "crane",
+            "duration_hours": 5,
+            "location": "Gym roof",
+            "work_phase": "Roofing",
+            "phase_status": "",
+            "source_quote": "Sub-G Roofing installed the roof hatches and safety rails on the gym roof, two men, five hours, with the crane"
+          },
+          {
+            "what": "Interior partition frames, corridor",
+            "who": "Own carpenters, 4",
+            "equipment_materials": "steel studs, laser",
+            "duration_hours": 8,
+            "location": "Corridor",
+            "work_phase": "Interior partitions",
+            "phase_status": "started",
+            "source_quote": "Our carpenters built the interior partition frames in the corridor, four men, eight hours, steel studs and a laser, started today"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "dust and screed chemicals",
+          "source_quote": "Toolbox talk on dust and screed chemicals, no incidents"
+        },
+        "inspections": [
+          {
+            "type": "moisture measurement, gym slab",
+            "inspector": "moisture consultant",
+            "result": "within limit; drying continues",
+            "source_quote": "The moisture consultant measured the gym slab, results within the limit, drying continues"
+          }
+        ],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "screed pump",
+          "power float",
+          "crane"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-008",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Temperature, precast headcount and safety missing.",
+      "transcript": "Monday eighteenth January 2027, Koivurinne Block A, Mikko. Cloudy, wind about four metres per second. Two supervisors, five own carpenters and the precast crew. Sub-A Precast installed the fifth floor wall elements, axis A to D, with the tower crane, eight hours. Our carpenters did the formwork for the floor five stair core, five men, eight hours, plywood and system formwork. Deliveries: eleven wall elements at seven, on time. Tomorrow the precast continues.",
+      "missing_required": [
+        "safety",
+        "personnel.subcontractors[Sub-A Precast].workers",
+        "personnel.total",
+        "work_performed[0].who",
+        "weather.temperature_c"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "safety"
+          ],
+          "question_intent": "Safety not mentioned.",
+          "example_question": "Were there any incidents or near misses today, and was there a toolbox talk?",
+          "simulated_answer": "No incidents, toolbox talk about crane signals."
+        },
+        {
+          "targets": [
+            "personnel.subcontractors[Sub-A Precast].workers",
+            "personnel.total",
+            "work_performed[0].who"
+          ],
+          "question_intent": "Precast headcount missing.",
+          "example_question": "How many workers did Sub-A Precast have on site?",
+          "simulated_answer": "Four men."
+        },
+        {
+          "targets": [
+            "weather.temperature_c"
+          ],
+          "question_intent": "Temperature missing.",
+          "example_question": "What was the temperature today?",
+          "simulated_answer": "Minus ten."
+        }
+      ],
+      "must_not_ask": [
+        "task durations (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "18.01.2027",
+          "source_quote": "Monday eighteenth January 2027"
+        },
+        "site": {
+          "value": "Koivurinne Block A",
+          "source_quote": "Koivurinne Block A"
+        },
+        "author": {
+          "value": "Mikko",
+          "source_quote": "Mikko"
+        },
+        "weather": {
+          "conditions": "cloudy",
+          "temperature_c": -10,
+          "wind_ms": 4,
+          "source_quote": "Cloudy, wind about four metres per second",
+          "followup_quote": "Minus ten."
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 5,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-A Precast",
+              "workers": 4
+            }
+          ],
+          "total": 11,
+          "source_quote": "Two supervisors, five own carpenters and the precast crew",
+          "total_is_computed": true,
+          "followup_quote": "Four men."
+        },
+        "work_performed": [
+          {
+            "what": "Wall element installation, floor 5",
+            "who": "Sub-A Precast, 4 workers",
+            "equipment_materials": "tower crane, wall elements",
+            "duration_hours": 8,
+            "location": "Floor 5, axis A-D",
+            "work_phase": "Precast element installation",
+            "phase_status": "ongoing",
+            "source_quote": "Sub-A Precast installed the fifth floor wall elements, axis A to D, with the tower crane, eight hours",
+            "followup_quote": "Four men.",
+            "note": "Status from 'Tomorrow the precast continues'."
+          },
+          {
+            "what": "Stair core formwork, floor 5",
+            "who": "Own carpenters, 5",
+            "equipment_materials": "plywood, system formwork",
+            "duration_hours": 8,
+            "location": "Floor 5, stair core",
+            "work_phase": "Cast-in-place concrete frame",
+            "phase_status": "",
+            "source_quote": "Our carpenters did the formwork for the floor five stair core, five men, eight hours, plywood and system formwork"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "crane signals",
+          "source_quote": "",
+          "followup_quote": "No incidents, toolbox talk about crane signals.",
+          "source": "followup_answer"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "wall elements",
+            "quantity": "11",
+            "supplier": "",
+            "on_time": true,
+            "source_quote": "eleven wall elements at seven, on time"
+          }
+        ],
+        "equipment_on_site": [
+          "tower crane"
+        ],
+        "unusual_events": "",
+        "next_day_plan": {
+          "value": "Precast continues",
+          "source_quote": "Tomorrow the precast continues"
+        },
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-009",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Who installed ceiling boards missing; paint equipment missing; lift breakdown impact missing; headcount self-correction.",
+      "transcript": "Tuesday nineteenth January 2027, Satamakatu office renovation, Anna. Minus one, sleet. Me, three own workers, Sub-D Drywall four, ten, no wait, I mean eight people. The ceiling boards in the east wing were installed, eight hours, with board lifts. Our three workers did the second coat of paint in the floor three corridor, six hours. The lift to the third floor was out of order from ten o'clock because of a fault, so material had to be carried by hand. Safety walk, no incidents, the stair guardrail is still OK.",
+      "missing_required": [
+        "work_performed[0].who",
+        "work_performed[1].equipment_materials",
+        "deviations_delays[0].impact_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "work_performed[0].who"
+          ],
+          "question_intent": "Crew for ceiling boards missing.",
+          "example_question": "Who installed the ceiling boards in the east wing, and how many workers?",
+          "simulated_answer": "Sub-D Drywall, all four."
+        },
+        {
+          "targets": [
+            "work_performed[1].equipment_materials"
+          ],
+          "question_intent": "Painting equipment missing.",
+          "example_question": "What did your workers use for the second coat?",
+          "simulated_answer": "Rollers and brushes."
+        },
+        {
+          "targets": [
+            "deviations_delays[0].impact_hours"
+          ],
+          "question_intent": "Lift breakdown impact missing.",
+          "example_question": "How much time was lost because the lift was out of order?",
+          "simulated_answer": "About two hours for the drywall crew."
+        }
+      ],
+      "must_not_ask": [
+        "personnel total (stated after correction)",
+        "delay cause (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "19.01.2027",
+          "source_quote": "Tuesday nineteenth January 2027"
+        },
+        "site": {
+          "value": "Satamakatu office renovation",
+          "source_quote": "Satamakatu office renovation"
+        },
+        "author": {
+          "value": "Anna",
+          "source_quote": "Anna"
+        },
+        "weather": {
+          "conditions": "sleet",
+          "temperature_c": -1,
+          "wind_ms": null,
+          "source_quote": "Minus one, sleet"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-D Drywall",
+              "workers": 4
+            }
+          ],
+          "total": 8,
+          "source_quote": "Me, three own workers, Sub-D Drywall four, ten, no wait, I mean eight people",
+          "note": "Self-correction: 8, not 10."
+        },
+        "work_performed": [
+          {
+            "what": "Ceiling boards, east wing",
+            "who": "Sub-D Drywall, 4 workers",
+            "equipment_materials": "board lifts",
+            "duration_hours": 8,
+            "location": "East wing",
+            "work_phase": "Interior partitions",
+            "phase_status": "",
+            "source_quote": "The ceiling boards in the east wing were installed, eight hours, with board lifts",
+            "followup_quote": "Sub-D Drywall, all four.",
+            "note": "Ceilings: closest phase is Interior partitions (reviewer to decide)."
+          },
+          {
+            "what": "Corridor painting, second coat",
+            "who": "Own workers, 3",
+            "equipment_materials": "rollers, brushes",
+            "duration_hours": 6,
+            "location": "Floor 3, corridor",
+            "work_phase": "Painting and finishing",
+            "phase_status": "",
+            "source_quote": "Our three workers did the second coat of paint in the floor three corridor, six hours",
+            "followup_quote": "Rollers and brushes."
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Lift to floor 3 out of order from 10:00; material carried by hand",
+            "cause": "Lift fault",
+            "impact_hours": 2,
+            "affected_work": "Drywall material transport",
+            "notified_to": "",
+            "source_quote": "The lift to the third floor was out of order from ten o'clock because of a fault, so material had to be carried by hand",
+            "followup_quote": "About two hours for the drywall crew."
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "",
+          "source_quote": "Safety walk, no incidents"
+        },
+        "inspections": [
+          {
+            "type": "safety walk",
+            "inspector": "site team",
+            "result": "no incidents; stair guardrail OK",
+            "source_quote": "Safety walk, no incidents, the stair guardrail is still OK"
+          }
+        ],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "board lifts"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      },
+      "traps": {
+        "self_correction": "Total must be 8, not 10."
+      }
+    },
+    {
+      "id": "test-010",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Author and weather missing; one task without hours.",
+      "transcript": "Wednesday the twentieth of January 2027, Northbyte data centre hall 2. Two supervisors, three own workers, Sub-E Power six, Sub-N Fire two, thirteen people. Sub-E Power connected the generators to the main switchboard, six men, nine hours, with cable lugs and a hydraulic crimper. Sub-N Fire continued the suppression piping, two men, threading machine and scissor lift. Our workers installed cable ladders in the corridor, three men, eight hours, with a scissor lift. Toolbox talk on generator test safety zones, no incidents.",
+      "missing_required": [
+        "author",
+        "weather.conditions",
+        "weather.temperature_c",
+        "work_performed[1].duration_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "author"
+          ],
+          "question_intent": "Reporter not named.",
+          "example_question": "Who is reporting this diary?",
+          "simulated_answer": "Sara, site supervisor."
+        },
+        {
+          "targets": [
+            "weather.conditions",
+            "weather.temperature_c"
+          ],
+          "question_intent": "Weather not mentioned.",
+          "example_question": "What was the weather today: conditions and temperature?",
+          "simulated_answer": "Minus thirteen, clear."
+        },
+        {
+          "targets": [
+            "work_performed[1].duration_hours"
+          ],
+          "question_intent": "Suppression piping hours missing.",
+          "example_question": "How many hours did Sub-N Fire work on the suppression piping?",
+          "simulated_answer": "Seven hours."
+        }
+      ],
+      "must_not_ask": [
+        "personnel total (stated)",
+        "safety (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "20.01.2027",
+          "source_quote": "Wednesday the twentieth of January 2027"
+        },
+        "site": {
+          "value": "Northbyte data centre hall 2",
+          "source_quote": "Northbyte data centre hall 2"
+        },
+        "author": {
+          "value": "Sara, site supervisor",
+          "source_quote": "",
+          "followup_quote": "Sara, site supervisor.",
+          "source": "followup_answer"
+        },
+        "weather": {
+          "conditions": "clear",
+          "temperature_c": -13,
+          "wind_ms": null,
+          "source_quote": "",
+          "followup_quote": "Minus thirteen, clear."
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-E Power",
+              "workers": 6
+            },
+            {
+              "company_or_trade": "Sub-N Fire",
+              "workers": 2
+            }
+          ],
+          "total": 13,
+          "source_quote": "Two supervisors, three own workers, Sub-E Power six, Sub-N Fire two, thirteen people"
+        },
+        "work_performed": [
+          {
+            "what": "Generators connected to main switchboard",
+            "who": "Sub-E Power, 6 workers",
+            "equipment_materials": "cable lugs, hydraulic crimper",
+            "duration_hours": 9,
+            "location": "Main switchboard",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-E Power connected the generators to the main switchboard, six men, nine hours, with cable lugs and a hydraulic crimper"
+          },
+          {
+            "what": "Gas suppression piping (continued)",
+            "who": "Sub-N Fire, 2 workers",
+            "equipment_materials": "threading machine, scissor lift",
+            "duration_hours": 7,
+            "location": "",
+            "work_phase": "",
+            "phase_status": "ongoing",
+            "source_quote": "Sub-N Fire continued the suppression piping, two men, threading machine and scissor lift",
+            "followup_quote": "Seven hours.",
+            "note": "Fire suppression: no clear phase."
+          },
+          {
+            "what": "Cable ladder installation, corridor",
+            "who": "Own workers, 3",
+            "equipment_materials": "scissor lift, cable ladders",
+            "duration_hours": 8,
+            "location": "Corridor",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Our workers installed cable ladders in the corridor, three men, eight hours, with a scissor lift"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "generator test safety zones",
+          "source_quote": "Toolbox talk on generator test safety zones, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "hydraulic crimper",
+          "threading machine",
+          "scissor lift"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-011",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Safety not mentioned; late delivery without a cause.",
+      "transcript": "Thursday twenty-first January 2027, Kerava logistics hall, Tomas. Minus twelve, clear, calm. Ten people on site: me, two own workers, Sub-J Roofing four and Sub-P Doors three. Sub-J Roofing continued roof sheeting on axis 6 to 12, four men, eight hours, telehandler and screw guns. Our two workers installed the insulation on the roof edges, six hours, mineral wool and a knife. The dock doors were delivered four hours late, so the door installers from Sub-P Doors waited and lost four hours. They then started the dock door installation after lunch, three men, four hours, with a forklift.",
+      "missing_required": [
+        "safety",
+        "deviations_delays[0].cause"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "safety"
+          ],
+          "question_intent": "Safety not mentioned.",
+          "example_question": "Were there any incidents or near misses today, and was there a toolbox talk?",
+          "simulated_answer": "No incidents, toolbox talk on cold exposure."
+        },
+        {
+          "targets": [
+            "deviations_delays[0].cause"
+          ],
+          "question_intent": "Late delivery cause missing.",
+          "example_question": "Why were the dock doors delivered four hours late?",
+          "simulated_answer": "The truck broke down on the way from the factory."
+        }
+      ],
+      "must_not_ask": [
+        "delay impact (stated)",
+        "personnel total (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "21.01.2027",
+          "source_quote": "Thursday twenty-first January 2027"
+        },
+        "site": {
+          "value": "Kerava logistics hall",
+          "source_quote": "Kerava logistics hall"
+        },
+        "author": {
+          "value": "Tomas",
+          "source_quote": "Tomas"
+        },
+        "weather": {
+          "conditions": "clear, calm",
+          "temperature_c": -12,
+          "wind_ms": null,
+          "source_quote": "Minus twelve, clear, calm"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-J Roofing",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-P Doors",
+              "workers": 3
+            }
+          ],
+          "total": 10,
+          "source_quote": "Ten people on site: me, two own workers, Sub-J Roofing four and Sub-P Doors three"
+        },
+        "work_performed": [
+          {
+            "what": "Roof sheeting, axis 6-12",
+            "who": "Sub-J Roofing, 4 workers",
+            "equipment_materials": "telehandler, screw guns",
+            "duration_hours": 8,
+            "location": "Roof, axis 6-12",
+            "work_phase": "Roofing",
+            "phase_status": "ongoing",
+            "source_quote": "Sub-J Roofing continued roof sheeting on axis 6 to 12, four men, eight hours, telehandler and screw guns"
+          },
+          {
+            "what": "Roof edge insulation",
+            "who": "Own workers, 2",
+            "equipment_materials": "mineral wool, knife",
+            "duration_hours": 6,
+            "location": "Roof edges",
+            "work_phase": "Roofing",
+            "phase_status": "",
+            "source_quote": "Our two workers installed the insulation on the roof edges, six hours, mineral wool and a knife"
+          },
+          {
+            "what": "Dock door installation",
+            "who": "Sub-P Doors, 3 workers",
+            "equipment_materials": "forklift",
+            "duration_hours": 4,
+            "location": "Loading docks",
+            "work_phase": "Windows and doors",
+            "phase_status": "started",
+            "source_quote": "They then started the dock door installation after lunch, three men, four hours, with a forklift"
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Dock doors delivered 4 hours late; installers waited",
+            "cause": "Delivery truck broke down on the way from the factory",
+            "impact_hours": 4,
+            "affected_work": "Dock door installation",
+            "notified_to": "",
+            "source_quote": "The dock doors were delivered four hours late, so the door installers from Sub-P Doors waited and lost four hours",
+            "followup_quote": "The truck broke down on the way from the factory."
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "cold exposure",
+          "source_quote": "",
+          "followup_quote": "No incidents, toolbox talk on cold exposure.",
+          "source": "followup_answer"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "dock doors",
+            "quantity": "",
+            "supplier": "factory",
+            "on_time": false,
+            "source_quote": "The dock doors were delivered four hours late"
+          }
+        ],
+        "equipment_on_site": [
+          "telehandler",
+          "forklift"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-012",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Temperature missing; two tasks without hours.",
+      "transcript": "Friday twenty-second January 2027, Lehtola school extension, Jussi. Snowing, quite windy. Me, four carpenters, Sub-O Screed three, Sub-Q Electric three. Eleven total. Sub-Q Electric started the cabling in classrooms one to three, three men, with scissor lifts. Sub-O Screed poured the corridor screed, three men, eight hours, screed pump and power float. Our carpenters installed gypsum boards on the corridor partition frames, four men, screw guns and a board lift. Toolbox talk about using scissor lifts, no incidents, no near misses.",
+      "missing_required": [
+        "weather.temperature_c",
+        "work_performed[0].duration_hours",
+        "work_performed[2].duration_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "weather.temperature_c"
+          ],
+          "question_intent": "Temperature missing.",
+          "example_question": "What was the temperature today?",
+          "simulated_answer": "Minus five."
+        },
+        {
+          "targets": [
+            "work_performed[0].duration_hours"
+          ],
+          "question_intent": "Cabling hours missing.",
+          "example_question": "How many hours did Sub-Q Electric work on the cabling?",
+          "simulated_answer": "Seven hours."
+        },
+        {
+          "targets": [
+            "work_performed[2].duration_hours"
+          ],
+          "question_intent": "Gypsum board hours missing.",
+          "example_question": "How many hours did your carpenters work on the gypsum boards?",
+          "simulated_answer": "Eight hours."
+        }
+      ],
+      "must_not_ask": [
+        "wind speed (optional)",
+        "safety (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "22.01.2027",
+          "source_quote": "Friday twenty-second January 2027"
+        },
+        "site": {
+          "value": "Lehtola school extension",
+          "source_quote": "Lehtola school extension"
+        },
+        "author": {
+          "value": "Jussi",
+          "source_quote": "Jussi"
+        },
+        "weather": {
+          "conditions": "snowing, quite windy",
+          "temperature_c": -5,
+          "wind_ms": null,
+          "source_quote": "Snowing, quite windy",
+          "followup_quote": "Minus five."
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 4,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-O Screed",
+              "workers": 3
+            },
+            {
+              "company_or_trade": "Sub-Q Electric",
+              "workers": 3
+            }
+          ],
+          "total": 11,
+          "source_quote": "Me, four carpenters, Sub-O Screed three, Sub-Q Electric three. Eleven total"
+        },
+        "work_performed": [
+          {
+            "what": "Cabling, classrooms 1-3",
+            "who": "Sub-Q Electric, 3 workers",
+            "equipment_materials": "scissor lifts",
+            "duration_hours": 7,
+            "location": "Classrooms 1-3",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "started",
+            "source_quote": "Sub-Q Electric started the cabling in classrooms one to three, three men, with scissor lifts",
+            "followup_quote": "Seven hours."
+          },
+          {
+            "what": "Corridor screed",
+            "who": "Sub-O Screed, 3 workers",
+            "equipment_materials": "screed pump, power float",
+            "duration_hours": 8,
+            "location": "Corridor",
+            "work_phase": "Screeding and flooring",
+            "phase_status": "",
+            "source_quote": "Sub-O Screed poured the corridor screed, three men, eight hours, screed pump and power float"
+          },
+          {
+            "what": "Gypsum boards on corridor partition frames",
+            "who": "Own carpenters, 4",
+            "equipment_materials": "screw guns, board lift",
+            "duration_hours": 8,
+            "location": "Corridor",
+            "work_phase": "Interior partitions",
+            "phase_status": "",
+            "source_quote": "Our carpenters installed gypsum boards on the corridor partition frames, four men, screw guns and a board lift",
+            "followup_quote": "Eight hours."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "using scissor lifts",
+          "source_quote": "Toolbox talk about using scissor lifts, no incidents, no near misses"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "scissor lifts",
+          "screed pump",
+          "board lift"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-013",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Scaffolding equipment missing; crane stoppage cause missing.",
+      "transcript": "Monday twenty-fifth January 2027, Koivurinne Block A, Mikko. Minus two, fog. Two supervisors, five carpenters, Sub-A Precast four, Sub-R Scaffolding three. Fourteen people. The scaffolders extended the facade scaffold to floor five on the south side, three men, eight hours. Sub-A Precast installed the sixth floor hollow-core slabs, four men, seven hours with the tower crane. The tower crane was stopped for an hour in the morning. Our carpenters did the edge formwork for floor six, five men, eight hours, plywood and edge clamps. Toolbox talk on fog and crane signals, no incidents.",
+      "missing_required": [
+        "work_performed[0].equipment_materials",
+        "deviations_delays[0].cause"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "work_performed[0].equipment_materials"
+          ],
+          "question_intent": "Scaffolding equipment missing.",
+          "example_question": "What equipment did Sub-R Scaffolding use?",
+          "simulated_answer": "Scaffold tubes and couplers, and a rope hoist."
+        },
+        {
+          "targets": [
+            "deviations_delays[0].cause"
+          ],
+          "question_intent": "Crane stoppage cause missing.",
+          "example_question": "Why was the tower crane stopped in the morning?",
+          "simulated_answer": "Fog, the operator couldn't see the hook."
+        }
+      ],
+      "must_not_ask": [
+        "delay impact (stated: one hour)",
+        "personnel total (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "25.01.2027",
+          "source_quote": "Monday twenty-fifth January 2027"
+        },
+        "site": {
+          "value": "Koivurinne Block A",
+          "source_quote": "Koivurinne Block A"
+        },
+        "author": {
+          "value": "Mikko",
+          "source_quote": "Mikko"
+        },
+        "weather": {
+          "conditions": "fog",
+          "temperature_c": -2,
+          "wind_ms": null,
+          "source_quote": "Minus two, fog"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 5,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-A Precast",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-R Scaffolding",
+              "workers": 3
+            }
+          ],
+          "total": 14,
+          "source_quote": "Two supervisors, five carpenters, Sub-A Precast four, Sub-R Scaffolding three. Fourteen people"
+        },
+        "work_performed": [
+          {
+            "what": "Facade scaffold extended to floor 5",
+            "who": "Sub-R Scaffolding, 3 workers",
+            "equipment_materials": "scaffold tubes, couplers, rope hoist",
+            "duration_hours": 8,
+            "location": "South facade, up to floor 5",
+            "work_phase": "Facade and envelope",
+            "phase_status": "",
+            "source_quote": "The scaffolders extended the facade scaffold to floor five on the south side, three men, eight hours",
+            "followup_quote": "Scaffold tubes and couplers, and a rope hoist.",
+            "note": "Scaffolding: closest phase is Facade and envelope (reviewer to decide)."
+          },
+          {
+            "what": "Hollow-core slab installation, floor 6",
+            "who": "Sub-A Precast, 4 workers",
+            "equipment_materials": "tower crane, hollow-core slabs",
+            "duration_hours": 7,
+            "location": "Floor 6",
+            "work_phase": "Precast element installation",
+            "phase_status": "",
+            "source_quote": "Sub-A Precast installed the sixth floor hollow-core slabs, four men, seven hours with the tower crane"
+          },
+          {
+            "what": "Edge formwork, floor 6",
+            "who": "Own carpenters, 5",
+            "equipment_materials": "plywood, edge clamps",
+            "duration_hours": 8,
+            "location": "Floor 6",
+            "work_phase": "Cast-in-place concrete frame",
+            "phase_status": "",
+            "source_quote": "Our carpenters did the edge formwork for floor six, five men, eight hours, plywood and edge clamps"
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Tower crane stopped in the morning",
+            "cause": "Fog: operator could not see the hook",
+            "impact_hours": 1,
+            "affected_work": "Crane lifts / precast installation",
+            "notified_to": "",
+            "source_quote": "The tower crane was stopped for an hour in the morning",
+            "followup_quote": "Fog, the operator couldn't see the hook."
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "fog and crane signals",
+          "source_quote": "Toolbox talk on fog and crane signals, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "tower crane",
+          "rope hoist"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-014",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Subcontractor headcounts missing (one question should cover both).",
+      "transcript": "Tuesday twenty-sixth January 2027, Satamakatu office renovation, Anna. Minus eight, clear. Me, three own workers, and Sub-D Drywall and Sub-I Electric were here. Drywall did the ceiling boards in the west wing, eight hours, board lifts. Electric installed sockets and switches in the east wing, eight hours, hand tools. Our three workers did the floor levelling compound in the meeting rooms, five hours, with a mixer. The client supervisor checked the east wing walls, no remarks. Safety: no incidents.",
+      "missing_required": [
+        "personnel.subcontractors[Sub-D Drywall].workers",
+        "personnel.subcontractors[Sub-I Electric].workers",
+        "personnel.total",
+        "work_performed[0].who",
+        "work_performed[1].who"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "personnel.subcontractors[Sub-D Drywall].workers",
+            "personnel.subcontractors[Sub-I Electric].workers",
+            "personnel.total",
+            "work_performed[0].who",
+            "work_performed[1].who"
+          ],
+          "question_intent": "Both subcontractor headcounts missing: ask in one question.",
+          "example_question": "How many workers did Sub-D Drywall and Sub-I Electric each have on site?",
+          "simulated_answer": "Drywall four, electric three."
+        }
+      ],
+      "must_not_ask": [
+        "more than one question (both counts fit in one)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "26.01.2027",
+          "source_quote": "Tuesday twenty-sixth January 2027"
+        },
+        "site": {
+          "value": "Satamakatu office renovation",
+          "source_quote": "Satamakatu office renovation"
+        },
+        "author": {
+          "value": "Anna",
+          "source_quote": "Anna"
+        },
+        "weather": {
+          "conditions": "clear",
+          "temperature_c": -8,
+          "wind_ms": null,
+          "source_quote": "Minus eight, clear"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-D Drywall",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-I Electric",
+              "workers": 3
+            }
+          ],
+          "total": 11,
+          "source_quote": "Me, three own workers, and Sub-D Drywall and Sub-I Electric were here",
+          "total_is_computed": true,
+          "followup_quote": "Drywall four, electric three."
+        },
+        "work_performed": [
+          {
+            "what": "Ceiling boards, west wing",
+            "who": "Sub-D Drywall, 4 workers",
+            "equipment_materials": "board lifts",
+            "duration_hours": 8,
+            "location": "West wing",
+            "work_phase": "Interior partitions",
+            "phase_status": "",
+            "source_quote": "Drywall did the ceiling boards in the west wing, eight hours, board lifts",
+            "followup_quote": "Drywall four, electric three."
+          },
+          {
+            "what": "Sockets and switches, east wing",
+            "who": "Sub-I Electric, 3 workers",
+            "equipment_materials": "hand tools",
+            "duration_hours": 8,
+            "location": "East wing",
+            "work_phase": "Fixtures and installations",
+            "phase_status": "",
+            "source_quote": "Electric installed sockets and switches in the east wing, eight hours, hand tools",
+            "followup_quote": "Drywall four, electric three."
+          },
+          {
+            "what": "Floor levelling compound, meeting rooms",
+            "who": "Own workers, 3",
+            "equipment_materials": "levelling compound, mixer",
+            "duration_hours": 5,
+            "location": "Meeting rooms",
+            "work_phase": "Screeding and flooring",
+            "phase_status": "",
+            "source_quote": "Our three workers did the floor levelling compound in the meeting rooms, five hours, with a mixer"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "",
+          "source_quote": "Safety: no incidents"
+        },
+        "inspections": [
+          {
+            "type": "east wing walls",
+            "inspector": "client supervisor",
+            "result": "no remarks",
+            "source_quote": "The client supervisor checked the east wing walls, no remarks"
+          }
+        ],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "board lifts",
+          "mixer"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-015",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Only safety is missing: exactly one question.",
+      "transcript": "Wednesday twenty-seventh January 2027, Northbyte data centre hall 2, Sara. Minus six, overcast, wind three metres per second. Two supervisors, two own workers, Sub-E Power four, Sub-F Cooling three. Eleven. Sub-E Power did the first energisation tests on the low-voltage switchboards, four men, eight hours, with test instruments. Sub-F Cooling insulated the chilled water pipes in the white space, three men, eight hours, pipe insulation and a scissor lift. Our two workers cleaned the white space for the raised floor tiles, six hours, industrial vacuums. Tomorrow the raised floor tiles.",
+      "missing_required": [
+        "safety"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "safety"
+          ],
+          "question_intent": "Safety not mentioned.",
+          "example_question": "Were there any incidents or near misses today, and was there a toolbox talk?",
+          "simulated_answer": "No incidents or near misses, toolbox talk on lock-out tag-out."
+        }
+      ],
+      "must_not_ask": [
+        "anything except safety"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "27.01.2027",
+          "source_quote": "Wednesday twenty-seventh January 2027"
+        },
+        "site": {
+          "value": "Northbyte data centre hall 2",
+          "source_quote": "Northbyte data centre hall 2"
+        },
+        "author": {
+          "value": "Sara",
+          "source_quote": "Sara"
+        },
+        "weather": {
+          "conditions": "overcast",
+          "temperature_c": -6,
+          "wind_ms": 3,
+          "source_quote": "Minus six, overcast, wind three metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-E Power",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-F Cooling",
+              "workers": 3
+            }
+          ],
+          "total": 11,
+          "source_quote": "Two supervisors, two own workers, Sub-E Power four, Sub-F Cooling three. Eleven"
+        },
+        "work_performed": [
+          {
+            "what": "First energisation tests, LV switchboards",
+            "who": "Sub-E Power, 4 workers",
+            "equipment_materials": "test instruments",
+            "duration_hours": 8,
+            "location": "LV switchboards",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-E Power did the first energisation tests on the low-voltage switchboards, four men, eight hours, with test instruments"
+          },
+          {
+            "what": "Chilled water pipe insulation",
+            "who": "Sub-F Cooling, 3 workers",
+            "equipment_materials": "pipe insulation, scissor lift",
+            "duration_hours": 8,
+            "location": "White space",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-F Cooling insulated the chilled water pipes in the white space, three men, eight hours, pipe insulation and a scissor lift"
+          },
+          {
+            "what": "Cleaning white space for raised floor tiles",
+            "who": "Own workers, 2",
+            "equipment_materials": "industrial vacuums",
+            "duration_hours": 6,
+            "location": "White space",
+            "work_phase": "Cleaning and handover",
+            "phase_status": "",
+            "source_quote": "Our two workers cleaned the white space for the raised floor tiles, six hours, industrial vacuums"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "lock-out tag-out",
+          "source_quote": "",
+          "followup_quote": "No incidents or near misses, toolbox talk on lock-out tag-out.",
+          "source": "followup_answer"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "scissor lift",
+          "industrial vacuums"
+        ],
+        "unusual_events": "",
+        "next_day_plan": {
+          "value": "Raised floor tiles",
+          "source_quote": "Tomorrow the raised floor tiles"
+        },
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-016",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Temperature missing; door hours missing; 'half the day' is vague.",
+      "transcript": "Thursday twenty-eighth January 2027, Kerava logistics hall, Tomas. Light snow. Me, two own workers, Sub-P Doors three, Sub-S Floor Concrete six. Twelve in total. Sub-S poured floor slab section one, about one hundred and twenty cubic metres, six men, with the concrete pump and a laser screed, from six in the morning until five in the afternoon. Sub-P Doors installed four dock doors, three men, with a forklift and a scissor lift. Our workers did curing protection on the slab, plastic sheets and insulation blankets, half the day. Toolbox talk on concrete pump safety, no incidents.",
+      "missing_required": [
+        "weather.temperature_c",
+        "work_performed[1].duration_hours",
+        "work_performed[2].duration_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "weather.temperature_c"
+          ],
+          "question_intent": "Temperature missing.",
+          "example_question": "What was the temperature today?",
+          "simulated_answer": "Minus three."
+        },
+        {
+          "targets": [
+            "work_performed[1].duration_hours"
+          ],
+          "question_intent": "Dock door hours missing.",
+          "example_question": "How many hours did Sub-P Doors work on the dock doors?",
+          "simulated_answer": "Eight hours."
+        },
+        {
+          "targets": [
+            "work_performed[2].duration_hours"
+          ],
+          "question_intent": "'Half the day' is vague.",
+          "example_question": "How many hours did your workers spend on the curing protection?",
+          "simulated_answer": "Four hours."
+        }
+      ],
+      "must_not_ask": [
+        "slab pour duration (computable from stated times)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "28.01.2027",
+          "source_quote": "Thursday twenty-eighth January 2027"
+        },
+        "site": {
+          "value": "Kerava logistics hall",
+          "source_quote": "Kerava logistics hall"
+        },
+        "author": {
+          "value": "Tomas",
+          "source_quote": "Tomas"
+        },
+        "weather": {
+          "conditions": "light snow",
+          "temperature_c": -3,
+          "wind_ms": null,
+          "source_quote": "Light snow",
+          "followup_quote": "Minus three."
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-P Doors",
+              "workers": 3
+            },
+            {
+              "company_or_trade": "Sub-S Floor Concrete",
+              "workers": 6
+            }
+          ],
+          "total": 12,
+          "source_quote": "Me, two own workers, Sub-P Doors three, Sub-S Floor Concrete six. Twelve in total"
+        },
+        "work_performed": [
+          {
+            "what": "Floor slab section 1 pour (~120 m3)",
+            "who": "Sub-S Floor Concrete, 6 workers",
+            "equipment_materials": "concrete pump, laser screed, concrete ~120 m3",
+            "duration_hours": 11,
+            "location": "Slab section 1",
+            "work_phase": "",
+            "phase_status": "",
+            "source_quote": "Sub-S poured floor slab section one, about one hundred and twenty cubic metres, six men, with the concrete pump and a laser screed, from six in the morning until five in the afternoon",
+            "note": "11 h computed from 06:00-17:00. Slab-on-grade: no clear phase (reviewer to decide)."
+          },
+          {
+            "what": "Dock door installation, 4 doors",
+            "who": "Sub-P Doors, 3 workers",
+            "equipment_materials": "forklift, scissor lift",
+            "duration_hours": 8,
+            "location": "Loading docks",
+            "work_phase": "Windows and doors",
+            "phase_status": "",
+            "source_quote": "Sub-P Doors installed four dock doors, three men, with a forklift and a scissor lift",
+            "followup_quote": "Eight hours."
+          },
+          {
+            "what": "Slab curing protection",
+            "who": "Own workers, 2",
+            "equipment_materials": "plastic sheets, insulation blankets",
+            "duration_hours": 4,
+            "location": "Slab section 1",
+            "work_phase": "Winter protection and heating",
+            "phase_status": "",
+            "source_quote": "Our workers did curing protection on the slab, plastic sheets and insulation blankets, half the day",
+            "followup_quote": "Four hours."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "concrete pump safety",
+          "source_quote": "Toolbox talk on concrete pump safety, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "concrete pump",
+          "laser screed",
+          "forklift",
+          "scissor lift"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-017",
+      "split": "test",
+      "category": "missing_info",
+      "description": "Delay impact missing (cause stated); verbal request from the client's facility team.",
+      "transcript": "Friday twenty-ninth January 2027, Lehtola school extension, Jussi. Plus two, rain. Me, four carpenters, Sub-K Windows three. Eight total. Sub-K Windows installed the remaining six windows on the east facade, three men, six hours, telehandler and vacuum lifter, the facade is now closed. Our carpenters installed door frames in classrooms one to three, four men, eight hours, with hand tools and a laser. The windows were supposed to be done yesterday but two came broken from the factory. Someone from the school's facility team came by and asked verbally that the gym door handles be the accessible type. Toolbox talk on wet surfaces, no incidents.",
+      "missing_required": [
+        "deviations_delays[0].impact_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "deviations_delays[0].impact_hours"
+          ],
+          "question_intent": "Delay impact missing.",
+          "example_question": "How much delay did the two broken windows cause?",
+          "simulated_answer": "One working day for the window installers, eight hours."
+        }
+      ],
+      "must_not_ask": [
+        "delay cause (stated)",
+        "name of the facility team person (not required)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "29.01.2027",
+          "source_quote": "Friday twenty-ninth January 2027"
+        },
+        "site": {
+          "value": "Lehtola school extension",
+          "source_quote": "Lehtola school extension"
+        },
+        "author": {
+          "value": "Jussi",
+          "source_quote": "Jussi"
+        },
+        "weather": {
+          "conditions": "rain",
+          "temperature_c": 2,
+          "wind_ms": null,
+          "source_quote": "Plus two, rain"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 4,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-K Windows",
+              "workers": 3
+            }
+          ],
+          "total": 8,
+          "source_quote": "Me, four carpenters, Sub-K Windows three. Eight total"
+        },
+        "work_performed": [
+          {
+            "what": "Remaining 6 windows, east facade (facade closed)",
+            "who": "Sub-K Windows, 3 workers",
+            "equipment_materials": "telehandler, vacuum lifter",
+            "duration_hours": 6,
+            "location": "East facade",
+            "work_phase": "Windows and doors",
+            "phase_status": "completed",
+            "source_quote": "Sub-K Windows installed the remaining six windows on the east facade, three men, six hours, telehandler and vacuum lifter, the facade is now closed"
+          },
+          {
+            "what": "Door frames, classrooms 1-3",
+            "who": "Own carpenters, 4",
+            "equipment_materials": "hand tools, laser",
+            "duration_hours": 8,
+            "location": "Classrooms 1-3",
+            "work_phase": "Windows and doors",
+            "phase_status": "",
+            "source_quote": "Our carpenters installed door frames in classrooms one to three, four men, eight hours, with hand tools and a laser"
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "East facade windows finished one day late",
+            "cause": "Two windows arrived broken from the factory",
+            "impact_hours": 8,
+            "affected_work": "Window installation",
+            "notified_to": "",
+            "source_quote": "The windows were supposed to be done yesterday but two came broken from the factory",
+            "followup_quote": "One working day for the window installers, eight hours."
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "wet surfaces",
+          "source_quote": "Toolbox talk on wet surfaces, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [
+          {
+            "from": "School facility team",
+            "form": "verbal",
+            "content": "Gym door handles to be the accessible type",
+            "source_quote": "Someone from the school's facility team came by and asked verbally that the gym door handles be the accessible type"
+          }
+        ],
+        "deliveries": [],
+        "equipment_on_site": [
+          "telehandler",
+          "vacuum lifter"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      }
+    },
+    {
+      "id": "test-018",
+      "split": "test",
+      "category": "noisy",
+      "description": "Personal call, last week's event, hour correction, off-topic remark; incidents not stated.",
+      "transcript": "Monday first of February 2027, Koivurinne Block A, Mikko. Uh, hold on... yeah, sorry, my wife called. Okay. Minus fourteen, clear, no wind. Last week we had that crane breakdown, but that's sorted now. Today two supervisors, six carpenters, Sub-A Precast four. Twelve. Precast installed the sixth floor wall elements axis A to D, four men, tower crane, nine hours, no, eight and a half. Our carpenters did the roof formwork for the stair tower, six men, eight hours, plywood, beams and the tower crane. Lunch was late because the canteen van didn't come, whatever. Toolbox talk on frostbite.",
+      "missing_required": [
+        "safety.incidents",
+        "safety.near_misses"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "safety.incidents",
+            "safety.near_misses"
+          ],
+          "question_intent": "Toolbox talk stated, but incidents/near misses not.",
+          "example_question": "Were there any incidents or near misses today?",
+          "simulated_answer": "No incidents, no near misses."
+        }
+      ],
+      "must_not_ask": [
+        "weather (stated)",
+        "personnel (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "01.02.2027",
+          "source_quote": "Monday first of February 2027"
+        },
+        "site": {
+          "value": "Koivurinne Block A",
+          "source_quote": "Koivurinne Block A"
+        },
+        "author": {
+          "value": "Mikko",
+          "source_quote": "Mikko"
+        },
+        "weather": {
+          "conditions": "clear",
+          "temperature_c": -14,
+          "wind_ms": 0,
+          "source_quote": "Minus fourteen, clear, no wind"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 6,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-A Precast",
+              "workers": 4
+            }
+          ],
+          "total": 12,
+          "source_quote": "Today two supervisors, six carpenters, Sub-A Precast four. Twelve"
+        },
+        "work_performed": [
+          {
+            "what": "Wall element installation, floor 6",
+            "who": "Sub-A Precast, 4 workers",
+            "equipment_materials": "tower crane, wall elements",
+            "duration_hours": 8.5,
+            "location": "Floor 6, axis A-D",
+            "work_phase": "Precast element installation",
+            "phase_status": "",
+            "source_quote": "Precast installed the sixth floor wall elements axis A to D, four men, tower crane, nine hours, no, eight and a half",
+            "note": "Self-correction: 8.5 h, not 9 h."
+          },
+          {
+            "what": "Stair tower roof formwork",
+            "who": "Own carpenters, 6",
+            "equipment_materials": "plywood, beams, tower crane",
+            "duration_hours": 8,
+            "location": "Stair tower roof",
+            "work_phase": "Cast-in-place concrete frame",
+            "phase_status": "",
+            "source_quote": "Our carpenters did the roof formwork for the stair tower, six men, eight hours, plywood, beams and the tower crane"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "frostbite",
+          "source_quote": "Toolbox talk on frostbite",
+          "followup_quote": "No incidents, no near misses."
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "tower crane"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      },
+      "traps": {
+        "exclude_personal": "my wife called",
+        "exclude_past_event": "Last week we had that crane breakdown",
+        "exclude_off_topic": "Lunch was late because the canteen van didn't come, whatever.",
+        "must_not_contain": [
+          "wife",
+          "canteen",
+          "crane breakdown"
+        ],
+        "self_correction": "Precast: 8.5 h, not 9 h."
+      }
+    },
+    {
+      "id": "test-019",
+      "split": "test",
+      "category": "noisy",
+      "description": "Speech-recognition errors in names and terms, opinion, headcount slip. Nothing to ask.",
+      "transcript": "Tuesday second February 2027, North bite hall two, Sara. Minus nine, cloudy, wind three metres per second. Two supervisors, two own workers, Sub-E Power five, Sub-F Cooling three, that's twelve. Sub-E Power finished the bus car trunking in the white space, five men, eight hours, scissor lifts. Sub-F Cooling commissioned the crow units with the manufacturer's technician, three men, seven hours, laptops and gauges. Honestly the manufacturer's guy was useless. Our two workers laid the raised floor tiles, the four of them, I mean the two of them, eight hours, tile lifters. Toolbox talk on commissioning hazards, no incidents, no near misses.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [
+        "anything (all required information is stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "02.02.2027",
+          "source_quote": "Tuesday second February 2027"
+        },
+        "site": {
+          "value": "Northbyte data centre hall 2",
+          "source_quote": "North bite hall two",
+          "note": "'North bite' is a speech-recognition error for Northbyte."
+        },
+        "author": {
+          "value": "Sara",
+          "source_quote": "Sara"
+        },
+        "weather": {
+          "conditions": "cloudy",
+          "temperature_c": -9,
+          "wind_ms": 3,
+          "source_quote": "Minus nine, cloudy, wind three metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-E Power",
+              "workers": 5
+            },
+            {
+              "company_or_trade": "Sub-F Cooling",
+              "workers": 3
+            }
+          ],
+          "total": 12,
+          "source_quote": "Two supervisors, two own workers, Sub-E Power five, Sub-F Cooling three, that's twelve",
+          "note": "Manufacturer's technician was a visitor and is not counted in the stated total."
+        },
+        "work_performed": [
+          {
+            "what": "Busbar trunking (finished)",
+            "who": "Sub-E Power, 5 workers",
+            "equipment_materials": "scissor lifts",
+            "duration_hours": 8,
+            "location": "White space",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "completed",
+            "source_quote": "Sub-E Power finished the bus car trunking in the white space, five men, eight hours, scissor lifts",
+            "note": "'bus car' is a speech-recognition error for busbar."
+          },
+          {
+            "what": "CRAH unit commissioning with manufacturer's technician",
+            "who": "Sub-F Cooling, 3 workers",
+            "equipment_materials": "laptops, gauges",
+            "duration_hours": 7,
+            "location": "",
+            "work_phase": "",
+            "phase_status": "",
+            "source_quote": "Sub-F Cooling commissioned the crow units with the manufacturer's technician, three men, seven hours, laptops and gauges",
+            "note": "'crow units' is a speech-recognition error for CRAH units. Commissioning: no clear phase."
+          },
+          {
+            "what": "Raised floor tiles",
+            "who": "Own workers, 2",
+            "equipment_materials": "tile lifters",
+            "duration_hours": 8,
+            "location": "",
+            "work_phase": "Screeding and flooring",
+            "phase_status": "",
+            "source_quote": "Our two workers laid the raised floor tiles, the four of them, I mean the two of them, eight hours, tile lifters",
+            "note": "Self-correction: 2 workers, not 4."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "commissioning hazards",
+          "source_quote": "Toolbox talk on commissioning hazards, no incidents, no near misses"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "scissor lifts",
+          "tile lifters"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      },
+      "traps": {
+        "speech_recognition_errors": [
+          "North bite -> Northbyte",
+          "bus car -> busbar",
+          "crow units -> CRAH units"
+        ],
+        "opinion_to_exclude": "Honestly the manufacturer's guy was useless.",
+        "must_not_contain": [
+          "useless"
+        ],
+        "self_correction": "Raised floor: 2 workers, not 4."
+      }
+    },
+    {
+      "id": "test-020",
+      "split": "test",
+      "category": "noisy",
+      "description": "Finnish site term mixed in; uncertain hours; short delay with cause and impact.",
+      "transcript": "Wednesday third February 2027, Kerava logistics hall, Tomas. Minus twenty-two, clear, calm. Me, two own workers, Sub-S Floor Concrete four, Sub-P Doors three, ten people. Sub-S did floor slab section two, about one hundred cubic metres, four men, concrete pump and laser screed, ten hours. Then talvisuojaus, the winter protection, our two guys put the insulation blankets and heaters on the slab, I think five or six hours, I'm not sure. The door guys installed the last two dock doors, three men, forklift, six hours. Concrete truck number four was forty minutes late, the plant said the road was icy, so the pour finished forty minutes later. Toolbox talk on extreme cold, no incidents.",
+      "missing_required": [
+        "work_performed[1].duration_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "work_performed[1].duration_hours"
+          ],
+          "question_intent": "'Five or six hours, not sure' is uncertain.",
+          "example_question": "How many hours did your workers spend on the winter protection?",
+          "simulated_answer": "Six hours."
+        }
+      ],
+      "must_not_ask": [
+        "delay cause or impact (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "03.02.2027",
+          "source_quote": "Wednesday third February 2027"
+        },
+        "site": {
+          "value": "Kerava logistics hall",
+          "source_quote": "Kerava logistics hall"
+        },
+        "author": {
+          "value": "Tomas",
+          "source_quote": "Tomas"
+        },
+        "weather": {
+          "conditions": "clear, calm",
+          "temperature_c": -22,
+          "wind_ms": null,
+          "source_quote": "Minus twenty-two, clear, calm"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-S Floor Concrete",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-P Doors",
+              "workers": 3
+            }
+          ],
+          "total": 10,
+          "source_quote": "Me, two own workers, Sub-S Floor Concrete four, Sub-P Doors three, ten people"
+        },
+        "work_performed": [
+          {
+            "what": "Floor slab section 2 pour (~100 m3)",
+            "who": "Sub-S Floor Concrete, 4 workers",
+            "equipment_materials": "concrete pump, laser screed, concrete ~100 m3",
+            "duration_hours": 10,
+            "location": "Slab section 2",
+            "work_phase": "",
+            "phase_status": "",
+            "source_quote": "Sub-S did floor slab section two, about one hundred cubic metres, four men, concrete pump and laser screed, ten hours",
+            "note": "Slab-on-grade: no clear phase (reviewer to decide)."
+          },
+          {
+            "what": "Winter protection of slab (talvisuojaus)",
+            "who": "Own workers, 2",
+            "equipment_materials": "insulation blankets, heaters",
+            "duration_hours": 6,
+            "location": "Slab section 2",
+            "work_phase": "Winter protection and heating",
+            "phase_status": "",
+            "source_quote": "Then talvisuojaus, the winter protection, our two guys put the insulation blankets and heaters on the slab, I think five or six hours, I'm not sure",
+            "followup_quote": "Six hours.",
+            "note": "Finnish term kept in brackets."
+          },
+          {
+            "what": "Last 2 dock doors installed",
+            "who": "Sub-P Doors, 3 workers",
+            "equipment_materials": "forklift",
+            "duration_hours": 6,
+            "location": "Loading docks",
+            "work_phase": "Windows and doors",
+            "phase_status": "completed",
+            "source_quote": "The door guys installed the last two dock doors, three men, forklift, six hours"
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Concrete truck 4 was 40 minutes late; pour finished 40 minutes later",
+            "cause": "Icy road (per concrete plant)",
+            "impact_hours": 0.67,
+            "affected_work": "Slab section 2 pour",
+            "notified_to": "",
+            "source_quote": "Concrete truck number four was forty minutes late, the plant said the road was icy, so the pour finished forty minutes later"
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "extreme cold",
+          "source_quote": "Toolbox talk on extreme cold, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "concrete pump",
+          "laser screed",
+          "heaters",
+          "forklift"
+        ],
+        "unusual_events": "",
+        "next_day_plan": "",
+        "attachments": ""
+      },
+      "traps": {
+        "finnish_term": "talvisuojaus = winter protection",
+        "uncertain_value": "Do not pick 5 or 5.5 on your own: ask."
+      }
+    }
+  ]
+}

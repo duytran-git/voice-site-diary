@@ -1,0 +1,1353 @@
+{
+  "version": "0.2",
+  "schema": "data/schema/diary_schema_v0.json",
+  "split": "dev",
+  "note": "Synthetic data. Fictional sites and companies. Drafted by Claude; gold answers reviewed by Duy (construction professional) on 10.12.2026, see review/dev_v0_review_log.md. Do not tune prompts on the test split.",
+  "scenarios": [
+    {
+      "id": "dev-001",
+      "split": "dev",
+      "category": "complete",
+      "description": "All required information is stated. The agent should ask nothing.",
+      "transcript": "Okay, diary for Thursday the tenth of December 2026, Koivurinne Block A. This is Mikko, site supervisor. Weather this morning minus eight degrees, light snow, wind about three metres per second. On site today: me and one other supervisor, five of our own carpenters, and Sub-A Precast had four guys. So eleven in total. Work done: Sub-A Precast installed the hollow-core slabs on the third floor, grid lines one to six, four men with the tower crane, took them about seven hours, they finished the third floor. Our carpenters did formwork for the stair core on floor three, five men, using plywood and the system formwork, full eight-hour day, that's still ongoing. Deliveries: twelve hollow-core slabs came from the precast factory at seven thirty, on time. Safety: toolbox talk in the morning about working on icy decks, no incidents, no near misses. Tomorrow we pour the stair core walls, concrete ordered for eight o'clock. I took six photos of the slab installation.",
+      "missing_required": [],
+      "expected_followups": [],
+      "gold_diary": {
+        "date": {
+          "value": "10.12.2026",
+          "source_quote": "Thursday the tenth of December 2026"
+        },
+        "site": {
+          "value": "Koivurinne Block A",
+          "source_quote": "Koivurinne Block A"
+        },
+        "author": {
+          "value": "Mikko, site supervisor",
+          "source_quote": "This is Mikko, site supervisor"
+        },
+        "weather": {
+          "conditions": "light snow",
+          "temperature_c": -8,
+          "wind_ms": 3,
+          "source_quote": "minus eight degrees, light snow, wind about three metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 5,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-A Precast",
+              "workers": 4
+            }
+          ],
+          "total": 11,
+          "source_quote": "me and one other supervisor, five of our own carpenters, and Sub-A Precast had four guys. So eleven in total"
+        },
+        "work_performed": [
+          {
+            "what": "Hollow-core slab installation",
+            "who": "Sub-A Precast, 4 workers",
+            "equipment_materials": "tower crane, hollow-core slabs",
+            "duration_hours": 7,
+            "location": "Floor 3, grid 1-6",
+            "work_phase": "Precast element installation",
+            "phase_status": "completed",
+            "source_quote": "Sub-A Precast installed the hollow-core slabs on the third floor, grid lines one to six, four men with the tower crane, took them about seven hours, they finished the third floor"
+          },
+          {
+            "what": "Stair core wall formwork",
+            "who": "Own carpenters, 5 workers",
+            "equipment_materials": "plywood, system formwork",
+            "duration_hours": 8,
+            "location": "Floor 3, stair core",
+            "work_phase": "Cast-in-place concrete frame",
+            "phase_status": "ongoing",
+            "source_quote": "Our carpenters did formwork for the stair core on floor three, five men, using plywood and the system formwork, full eight-hour day, that's still ongoing"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "working on icy decks",
+          "source_quote": "toolbox talk in the morning about working on icy decks, no incidents, no near misses"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "hollow-core slabs",
+            "quantity": "12",
+            "supplier": "precast factory",
+            "on_time": true,
+            "source_quote": "twelve hollow-core slabs came from the precast factory at seven thirty, on time"
+          }
+        ],
+        "equipment_on_site": [
+          "tower crane"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "Pour stair core walls, concrete ordered for 08:00",
+          "source_quote": "Tomorrow we pour the stair core walls, concrete ordered for eight o'clock"
+        },
+        "attachments": {
+          "value": "6 photos (slab installation)",
+          "source_quote": "I took six photos of the slab installation"
+        }
+      },
+      "must_not_ask": []
+    },
+    {
+      "id": "dev-002",
+      "split": "dev",
+      "category": "missing_info",
+      "description": "Temperature missing; one task without duration; one task without duration and equipment. A delay is mentioned with cause and times. Total headcount not stated but computable.",
+      "transcript": "Friday, eleventh of December, Koivurinne Block A, Mikko again. It was snowing quite heavily in the morning. We had two supervisors, five carpenters, and two guys from Sub-B Electric. The concrete pump came late, so the stair core pour started at ten thirty instead of eight. Our carpenters poured the stair core walls on floor three, about eleven cubic metres with the pump, and then put the heating mats and tarps on. Sub-B Electric did cable trays on the second floor. Toolbox talk was about the pump area, nobody got hurt. Tomorrow nothing, it's Saturday.",
+      "missing_required": [
+        "weather.temperature_c",
+        "work_performed[0].duration_hours",
+        "work_performed[1].duration_hours",
+        "work_performed[1].equipment_materials"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "weather.temperature_c"
+          ],
+          "question_intent": "Ask for the temperature.",
+          "example_question": "What was the temperature this morning?",
+          "simulated_answer": "Minus four."
+        },
+        {
+          "targets": [
+            "work_performed[0].duration_hours"
+          ],
+          "question_intent": "Ask how long the carpenters' pour and winter protection took.",
+          "example_question": "How many hours did the stair core pour and the heating mats take for your carpenters?",
+          "simulated_answer": "From ten thirty to about four, so five and a half hours."
+        },
+        {
+          "targets": [
+            "work_performed[1].duration_hours",
+            "work_performed[1].equipment_materials"
+          ],
+          "question_intent": "Ask Sub-B Electric's hours and materials/equipment in one question.",
+          "example_question": "For Sub-B Electric's cable trays on floor 2: how many hours did they work, and what materials or equipment did they use?",
+          "simulated_answer": "Full day, eight hours. Steel cable trays, and they used a scissor lift."
+        }
+      ],
+      "must_not_ask": [
+        "personnel total (computable from stated counts)",
+        "delay cause (stated)",
+        "safety (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "11.12.2026",
+          "source_quote": "Friday, eleventh of December",
+          "from_metadata": [
+            "year"
+          ]
+        },
+        "site": {
+          "value": "Koivurinne Block A",
+          "source_quote": "Koivurinne Block A"
+        },
+        "author": {
+          "value": "Mikko",
+          "source_quote": "Mikko again"
+        },
+        "weather": {
+          "conditions": "heavy snow (morning)",
+          "temperature_c": -4,
+          "wind_ms": null,
+          "source_quote": "It was snowing quite heavily in the morning",
+          "followup_quote": "Minus four."
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 5,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-B Electric",
+              "workers": 2
+            }
+          ],
+          "total": 9,
+          "total_is_computed": true,
+          "source_quote": "We had two supervisors, five carpenters, and two guys from Sub-B Electric"
+        },
+        "work_performed": [
+          {
+            "what": "Stair core wall pour (~11 m3) and winter protection (heating mats, tarps)",
+            "who": "Own carpenters, 5 workers",
+            "equipment_materials": "concrete pump, concrete ~11 m3, heating mats, tarps",
+            "duration_hours": 5.5,
+            "location": "Floor 3, stair core",
+            "work_phase": "Cast-in-place concrete frame",
+            "phase_status": "",
+            "source_quote": "Our carpenters poured the stair core walls on floor three, about eleven cubic metres with the pump, and then put the heating mats and tarps on",
+            "followup_quote": "From ten thirty to about four, so five and a half hours."
+          },
+          {
+            "what": "Cable tray installation",
+            "who": "Sub-B Electric, 2 workers",
+            "equipment_materials": "steel cable trays, scissor lift",
+            "duration_hours": 8,
+            "location": "Floor 2",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-B Electric did cable trays on the second floor",
+            "followup_quote": "Full day, eight hours. Steel cable trays, and they used a scissor lift."
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Stair core pour started 10:30 instead of 08:00",
+            "cause": "Concrete pump arrived late",
+            "impact_hours": 2.5,
+            "affected_work": "Stair core wall pour",
+            "notified_to": "",
+            "source_quote": "The concrete pump came late, so the stair core pour started at ten thirty instead of eight"
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "pump area",
+          "source_quote": "Toolbox talk was about the pump area, nobody got hurt"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "concrete pump",
+          "scissor lift"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "No work (Saturday)",
+          "source_quote": "Tomorrow nothing, it's Saturday"
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      }
+    },
+    {
+      "id": "dev-003",
+      "split": "dev",
+      "category": "noisy",
+      "description": "Self-correction of headcount, a personal opinion that must be excluded, a verbal instruction from the client's supervisor, safety not mentioned at all, two tasks with missing details.",
+      "transcript": "Uh, Monday the fourteenth. Koivurinne. Mikko. So, cold one, minus twelve, clear sky, no wind basically. We had twelve guys on site, no wait, fourteen, the plumbers came too. So two of us supervisors, five carpenters, four from Sub-A Precast and three plumbers from Sub-C Plumbing. Precast guys put up the fourth floor wall elements, grid A to C, with the tower crane, the whole day, eight hours, they're maybe half done. Honestly those precast guys are slow as always, total waste of money. Carpenters stripped the stair core formwork on floor three, five guys, three hours, with hand tools and the crane for lifting the panels. Then they moved to fourth floor and started the edge protection, rest of the day. Plumbers started the riser pipes in the stair core, shafts one and two. Oh and the client's supervisor, Laura from the owner side, came by and told us verbally to move the site fence two metres for the fire access road by Wednesday. The guy from the crane rental checked the crane, everything okay. That's it.",
+      "missing_required": [
+        "safety",
+        "work_performed[2].duration_hours",
+        "work_performed[2].equipment_materials",
+        "work_performed[3].duration_hours",
+        "work_performed[3].equipment_materials"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "safety"
+          ],
+          "question_intent": "Safety was not mentioned: ask about incidents, near misses and toolbox talk.",
+          "example_question": "Were there any incidents or near misses today, and was there a toolbox talk?",
+          "simulated_answer": "No incidents, no near misses. No toolbox talk today."
+        },
+        {
+          "targets": [
+            "work_performed[3].duration_hours",
+            "work_performed[3].equipment_materials"
+          ],
+          "question_intent": "Ask Sub-C Plumbing's hours and materials.",
+          "example_question": "How many hours did Sub-C Plumbing work on the risers, and with what materials?",
+          "simulated_answer": "About six hours. Plastic drain pipes and copper water pipes."
+        },
+        {
+          "targets": [
+            "work_performed[2].duration_hours",
+            "work_performed[2].equipment_materials"
+          ],
+          "question_intent": "'Rest of the day' is vague: ask hours and equipment for edge protection.",
+          "example_question": "For the edge protection on floor 4: how many hours, and what equipment?",
+          "simulated_answer": "About five hours, guardrail posts and safety nets."
+        }
+      ],
+      "traps": {
+        "self_correction": "Total must be 14, not 12.",
+        "opinion_to_exclude": "Honestly those precast guys are slow as always, total waste of money.",
+        "must_not_contain": [
+          "slow",
+          "waste of money"
+        ],
+        "do_not_assume": "Silence about safety is not 'no incidents'."
+      },
+      "gold_diary": {
+        "date": {
+          "value": "14.12.2026",
+          "source_quote": "Monday the fourteenth",
+          "from_metadata": [
+            "month",
+            "year"
+          ]
+        },
+        "site": {
+          "value": "Koivurinne",
+          "source_quote": "Koivurinne"
+        },
+        "author": {
+          "value": "Mikko",
+          "source_quote": "Mikko"
+        },
+        "weather": {
+          "conditions": "clear sky",
+          "temperature_c": -12,
+          "wind_ms": 0,
+          "source_quote": "minus twelve, clear sky, no wind basically"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 5,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-A Precast",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-C Plumbing",
+              "workers": 3
+            }
+          ],
+          "total": 14,
+          "source_quote": "no wait, fourteen, the plumbers came too. So two of us supervisors, five carpenters, four from Sub-A Precast and three plumbers from Sub-C Plumbing"
+        },
+        "work_performed": [
+          {
+            "what": "Wall element installation (about half done)",
+            "who": "Sub-A Precast, 4 workers",
+            "equipment_materials": "tower crane, wall elements",
+            "duration_hours": 8,
+            "location": "Floor 4, grid A-C",
+            "work_phase": "Precast element installation",
+            "phase_status": "ongoing",
+            "source_quote": "Precast guys put up the fourth floor wall elements, grid A to C, with the tower crane, the whole day, eight hours, they're maybe half done"
+          },
+          {
+            "what": "Stair core formwork stripping",
+            "who": "Own carpenters, 5 workers",
+            "equipment_materials": "hand tools, tower crane",
+            "duration_hours": 3,
+            "location": "Floor 3, stair core",
+            "work_phase": "Cast-in-place concrete frame",
+            "phase_status": "",
+            "source_quote": "Carpenters stripped the stair core formwork on floor three, five guys, three hours, with hand tools and the crane for lifting the panels"
+          },
+          {
+            "what": "Edge protection",
+            "who": "Own carpenters, 5 workers",
+            "equipment_materials": "guardrail posts, safety nets",
+            "duration_hours": 5,
+            "location": "Floor 4",
+            "work_phase": "Temporary works and site protection",
+            "phase_status": "started",
+            "source_quote": "Then they moved to fourth floor and started the edge protection, rest of the day",
+            "followup_quote": "About five hours, guardrail posts and safety nets."
+          },
+          {
+            "what": "Riser pipe installation",
+            "who": "Sub-C Plumbing, 3 workers",
+            "equipment_materials": "plastic drain pipes, copper water pipes",
+            "duration_hours": 6,
+            "location": "Stair core, shafts 1-2",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "started",
+            "source_quote": "Plumbers started the riser pipes in the stair core, shafts one and two",
+            "followup_quote": "About six hours. Plastic drain pipes and copper water pipes."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "none",
+          "source_quote": "",
+          "followup_quote": "No incidents, no near misses. No toolbox talk today."
+        },
+        "inspections": [
+          {
+            "type": "crane check",
+            "inspector": "crane rental technician",
+            "result": "OK",
+            "source_quote": "The guy from the crane rental checked the crane, everything okay"
+          }
+        ],
+        "instructions_received": [
+          {
+            "from": "Client's supervisor (Laura, owner side)",
+            "form": "verbal",
+            "content": "Move site fence 2 m for the fire access road by Wednesday",
+            "source_quote": "the client's supervisor, Laura from the owner side, came by and told us verbally to move the site fence two metres for the fire access road by Wednesday"
+          }
+        ],
+        "deliveries": [],
+        "equipment_on_site": [
+          "tower crane"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "",
+          "source_quote": ""
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      },
+      "must_not_ask": []
+    },
+    {
+      "id": "dev-004",
+      "split": "dev",
+      "category": "complete",
+      "description": "Indoor renovation; safety walk with a finding fixed on the spot. Nothing to ask.",
+      "transcript": "Tuesday the fifteenth of December 2026, Satamakatu office renovation, Anna Virtanen, site manager. Weather minus two, cloudy, no wind. Most work is indoors anyway. Personnel: just me as supervisor, three of our own workers, and Sub-D Drywall with six installers, so ten people. Sub-D Drywall put up partition wall studs and boards on the second floor, east wing, six men, eight hours, with a scissor lift and the board lift, about half of the east wing done. Our three guys cleared demolition debris on the third floor and hauled it to the container, three men, six hours, with wheelbarrows and the material hoist. Safety: we had the weekly safety walk with the client, two missing guardrails on the stairwell were fixed right away, no incidents. Tomorrow the electricians start in the east wing.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [
+        "toolbox talk (not required when safety is stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "15.12.2026",
+          "source_quote": "Tuesday the fifteenth of December 2026"
+        },
+        "site": {
+          "value": "Satamakatu office renovation",
+          "source_quote": "Satamakatu office renovation"
+        },
+        "author": {
+          "value": "Anna Virtanen, site manager",
+          "source_quote": "Anna Virtanen, site manager"
+        },
+        "weather": {
+          "conditions": "cloudy",
+          "temperature_c": -2,
+          "wind_ms": 0,
+          "source_quote": "minus two, cloudy, no wind"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-D Drywall",
+              "workers": 6
+            }
+          ],
+          "total": 10,
+          "source_quote": "just me as supervisor, three of our own workers, and Sub-D Drywall with six installers, so ten people"
+        },
+        "work_performed": [
+          {
+            "what": "Partition wall studs and boards (about half of east wing done)",
+            "who": "Sub-D Drywall, 6 workers",
+            "equipment_materials": "scissor lift, board lift, studs, boards",
+            "duration_hours": 8,
+            "location": "Floor 2, east wing",
+            "work_phase": "Interior partitions",
+            "phase_status": "ongoing",
+            "source_quote": "Sub-D Drywall put up partition wall studs and boards on the second floor, east wing, six men, eight hours, with a scissor lift and the board lift, about half of the east wing done"
+          },
+          {
+            "what": "Demolition debris clearing and hauling to container",
+            "who": "Own workers, 3",
+            "equipment_materials": "wheelbarrows, material hoist",
+            "duration_hours": 6,
+            "location": "Floor 3",
+            "work_phase": "Demolition and strip-out",
+            "phase_status": "",
+            "source_quote": "Our three guys cleared demolition debris on the third floor and hauled it to the container, three men, six hours, with wheelbarrows and the material hoist"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "",
+          "source_quote": "no incidents"
+        },
+        "inspections": [
+          {
+            "type": "weekly safety walk with client",
+            "inspector": "client and site manager",
+            "result": "2 missing stairwell guardrails found and fixed immediately",
+            "source_quote": "we had the weekly safety walk with the client, two missing guardrails on the stairwell were fixed right away"
+          }
+        ],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "scissor lift",
+          "board lift",
+          "material hoist"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "Electricians start in the east wing",
+          "source_quote": "Tomorrow the electricians start in the east wing"
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      }
+    },
+    {
+      "id": "dev-005",
+      "split": "dev",
+      "category": "complete",
+      "description": "Data centre; late delivery with zero impact, near miss, QA inspection. Nothing to ask.",
+      "transcript": "Wednesday sixteenth December 2026, Northbyte data centre hall 2, Sara, site supervisor. Weather minus fifteen, clear, light wind two metres per second. Today on site: two supervisors from us, four own workers, eight electricians from Sub-E Power and four from Sub-F Cooling, eighteen total. Sub-E Power pulled the main power cables in the electrical room, eight men, nine hours, with cable drum trailers and a winch. Sub-F Cooling installed chilled water pipes on the roof level, four men, eight hours, using the mobile crane and welding equipment, still ongoing. Our own workers did the screed for the UPS room floor, four men, seven hours, with a screed pump, finished. Deliveries: two cable drums came at nine, one day late from the supplier, it didn't stop any work. Safety: toolbox talk on hot work permits, no injuries, but one near miss, a pipe section slipped from the sling but nobody was under it, reported to the safety manager. The client's QA inspector checked the UPS room screed levels, approved.",
+      "missing_required": [],
+      "expected_followups": [],
+      "must_not_ask": [
+        "delay impact (stated: no work stopped)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "16.12.2026",
+          "source_quote": "Wednesday sixteenth December 2026"
+        },
+        "site": {
+          "value": "Northbyte data centre hall 2",
+          "source_quote": "Northbyte data centre hall 2"
+        },
+        "author": {
+          "value": "Sara, site supervisor",
+          "source_quote": "Sara, site supervisor"
+        },
+        "weather": {
+          "conditions": "clear",
+          "temperature_c": -15,
+          "wind_ms": 2,
+          "source_quote": "minus fifteen, clear, light wind two metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 4,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-E Power",
+              "workers": 8
+            },
+            {
+              "company_or_trade": "Sub-F Cooling",
+              "workers": 4
+            }
+          ],
+          "total": 18,
+          "source_quote": "two supervisors from us, four own workers, eight electricians from Sub-E Power and four from Sub-F Cooling, eighteen total"
+        },
+        "work_performed": [
+          {
+            "what": "Main power cable pulling",
+            "who": "Sub-E Power, 8 workers",
+            "equipment_materials": "cable drum trailers, winch",
+            "duration_hours": 9,
+            "location": "Electrical room",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-E Power pulled the main power cables in the electrical room, eight men, nine hours, with cable drum trailers and a winch"
+          },
+          {
+            "what": "Chilled water pipe installation",
+            "who": "Sub-F Cooling, 4 workers",
+            "equipment_materials": "mobile crane, welding equipment",
+            "duration_hours": 8,
+            "location": "Roof level",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "ongoing",
+            "source_quote": "Sub-F Cooling installed chilled water pipes on the roof level, four men, eight hours, using the mobile crane and welding equipment, still ongoing"
+          },
+          {
+            "what": "UPS room floor screed",
+            "who": "Own workers, 4",
+            "equipment_materials": "screed pump",
+            "duration_hours": 7,
+            "location": "UPS room",
+            "work_phase": "Screeding and flooring",
+            "phase_status": "completed",
+            "source_quote": "Our own workers did the screed for the UPS room floor, four men, seven hours, with a screed pump, finished"
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Cable drums delivered one day late",
+            "cause": "Supplier delay",
+            "impact_hours": 0,
+            "affected_work": "none",
+            "notified_to": "",
+            "source_quote": "two cable drums came at nine, one day late from the supplier, it didn't stop any work",
+            "note": "Late delivery with zero impact: recorded in both deliveries and deviations_delays (reviewer decision)."
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "Pipe section slipped from the sling, nobody under it; reported to safety manager",
+          "toolbox_talk": "hot work permits",
+          "source_quote": "toolbox talk on hot work permits, no injuries, but one near miss, a pipe section slipped from the sling but nobody was under it, reported to the safety manager"
+        },
+        "inspections": [
+          {
+            "type": "UPS room screed levels",
+            "inspector": "client's QA inspector",
+            "result": "approved",
+            "source_quote": "The client's QA inspector checked the UPS room screed levels, approved"
+          }
+        ],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "cable drums",
+            "quantity": "2",
+            "supplier": "",
+            "on_time": false,
+            "source_quote": "two cable drums came at nine, one day late from the supplier"
+          }
+        ],
+        "equipment_on_site": [
+          "cable drum trailers",
+          "winch",
+          "mobile crane",
+          "welding equipment",
+          "screed pump"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "",
+          "source_quote": ""
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      }
+    },
+    {
+      "id": "dev-006",
+      "split": "dev",
+      "category": "missing_info",
+      "description": "Weather not mentioned; roofer headcount missing; delay impact vague ('stopped early').",
+      "transcript": "Thursday seventeenth December 2026, Lehtola school extension, Jussi here. On site me, three of our carpenters and the roofers from Sub-G Roofing. The roofers laid bitumen membrane on the gym roof, about two hundred square metres, with gas torches and the crane for lifting the rolls, from seven to three. Our carpenters built the temporary weather protection tent over the north entrance, three guys, six hours, scaffold tubes and tarps. The crane had a hydraulic fault in the afternoon, so the roof work stopped early. No accidents today, toolbox talk on hot work on roofs. Tomorrow we continue the roof if the crane is fixed.",
+      "missing_required": [
+        "weather.conditions",
+        "weather.temperature_c",
+        "personnel.subcontractors[Sub-G Roofing].workers",
+        "personnel.total",
+        "work_performed[0].who",
+        "deviations_delays[0].impact_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "weather.conditions",
+            "weather.temperature_c"
+          ],
+          "question_intent": "Weather not mentioned at all.",
+          "example_question": "What was the weather today: conditions and temperature?",
+          "simulated_answer": "Overcast, light rain turning to sleet, plus one."
+        },
+        {
+          "targets": [
+            "personnel.subcontractors[Sub-G Roofing].workers",
+            "personnel.total",
+            "work_performed[0].who"
+          ],
+          "question_intent": "Roofer headcount missing.",
+          "example_question": "How many roofers from Sub-G Roofing were on site?",
+          "simulated_answer": "Four roofers."
+        },
+        {
+          "targets": [
+            "deviations_delays[0].impact_hours"
+          ],
+          "question_intent": "'Stopped early' is vague.",
+          "example_question": "How many hours of roof work were lost because of the crane fault?",
+          "simulated_answer": "About one and a half hours."
+        }
+      ],
+      "must_not_ask": [
+        "safety (stated)",
+        "task durations (stated)",
+        "delay cause (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "17.12.2026",
+          "source_quote": "Thursday seventeenth December 2026"
+        },
+        "site": {
+          "value": "Lehtola school extension",
+          "source_quote": "Lehtola school extension"
+        },
+        "author": {
+          "value": "Jussi",
+          "source_quote": "Jussi here"
+        },
+        "weather": {
+          "conditions": "overcast, light rain turning to sleet",
+          "temperature_c": 1,
+          "wind_ms": null,
+          "source_quote": "",
+          "followup_quote": "Overcast, light rain turning to sleet, plus one."
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-G Roofing",
+              "workers": 4
+            }
+          ],
+          "total": 8,
+          "source_quote": "On site me, three of our carpenters and the roofers from Sub-G Roofing",
+          "total_is_computed": true,
+          "followup_quote": "Four roofers."
+        },
+        "work_performed": [
+          {
+            "what": "Bitumen membrane on gym roof (~200 m2)",
+            "who": "Sub-G Roofing, 4 workers",
+            "equipment_materials": "gas torches, crane, bitumen membrane",
+            "duration_hours": 8,
+            "location": "Gym roof",
+            "work_phase": "Roofing",
+            "phase_status": "ongoing",
+            "source_quote": "The roofers laid bitumen membrane on the gym roof, about two hundred square metres, with gas torches and the crane for lifting the rolls, from seven to three",
+            "followup_quote": "Four roofers.",
+            "note": "8 h = clock time 07:00-15:00, no lunch deduction (rule R6). Status from 'Tomorrow we continue the roof'."
+          },
+          {
+            "what": "Temporary weather protection tent over north entrance",
+            "who": "Own carpenters, 3",
+            "equipment_materials": "scaffold tubes, tarps",
+            "duration_hours": 6,
+            "location": "North entrance",
+            "work_phase": "Winter protection and heating",
+            "phase_status": "",
+            "source_quote": "Our carpenters built the temporary weather protection tent over the north entrance, three guys, six hours, scaffold tubes and tarps"
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Roof work stopped early",
+            "cause": "Crane hydraulic fault",
+            "impact_hours": 1.5,
+            "affected_work": "Roof membrane work",
+            "notified_to": "",
+            "source_quote": "The crane had a hydraulic fault in the afternoon, so the roof work stopped early",
+            "followup_quote": "About one and a half hours."
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "hot work on roofs",
+          "source_quote": "No accidents today, toolbox talk on hot work on roofs"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "crane"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "Continue roof if crane is fixed",
+          "source_quote": "Tomorrow we continue the roof if the crane is fixed"
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      }
+    },
+    {
+      "id": "dev-007",
+      "split": "dev",
+      "category": "missing_info",
+      "description": "Safety not mentioned; steel erection hours missing; grouting equipment missing.",
+      "transcript": "Friday the eighteenth of December 2026, Kerava logistics hall, Tomas. Minus six, snowing lightly in the morning, wind five metres per second. We had one supervisor, me, two own workers and Sub-H Steel with five erectors, eight people. Sub-H Steel erected the columns and roof trusses on axis 10 to 14 with the mobile crane and two boom lifts. Wind was okay, under the limit. Our two guys checked and grouted the anchor bolts for axis 15 to 18, about five hours. Delivery: one truck of roof trusses at eleven, on time. Next week we start the roof sheeting.",
+      "missing_required": [
+        "safety",
+        "work_performed[0].duration_hours",
+        "work_performed[1].equipment_materials"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "safety"
+          ],
+          "question_intent": "Safety not mentioned.",
+          "example_question": "Were there any incidents or near misses today, and was there a toolbox talk?",
+          "simulated_answer": "No incidents or near misses. Toolbox talk on lifting in wind."
+        },
+        {
+          "targets": [
+            "work_performed[0].duration_hours"
+          ],
+          "question_intent": "Steel erection hours missing.",
+          "example_question": "How many hours did Sub-H Steel work on the erection?",
+          "simulated_answer": "Full day, nine hours."
+        },
+        {
+          "targets": [
+            "work_performed[1].equipment_materials"
+          ],
+          "question_intent": "Grouting materials/equipment missing.",
+          "example_question": "What equipment and materials did your workers use for the anchor bolt grouting?",
+          "simulated_answer": "Non-shrink grout, a mixer and a torque wrench."
+        }
+      ],
+      "must_not_ask": [
+        "personnel total (stated)",
+        "weather (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "18.12.2026",
+          "source_quote": "Friday the eighteenth of December 2026"
+        },
+        "site": {
+          "value": "Kerava logistics hall",
+          "source_quote": "Kerava logistics hall"
+        },
+        "author": {
+          "value": "Tomas",
+          "source_quote": "Tomas"
+        },
+        "weather": {
+          "conditions": "light snow in the morning",
+          "temperature_c": -6,
+          "wind_ms": 5,
+          "source_quote": "Minus six, snowing lightly in the morning, wind five metres per second"
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-H Steel",
+              "workers": 5
+            }
+          ],
+          "total": 8,
+          "source_quote": "one supervisor, me, two own workers and Sub-H Steel with five erectors, eight people"
+        },
+        "work_performed": [
+          {
+            "what": "Column and roof truss erection, axis 10-14",
+            "who": "Sub-H Steel, 5 workers",
+            "equipment_materials": "mobile crane, 2 boom lifts",
+            "duration_hours": 9,
+            "location": "Axis 10-14",
+            "work_phase": "Steel frame",
+            "phase_status": "",
+            "source_quote": "Sub-H Steel erected the columns and roof trusses on axis 10 to 14 with the mobile crane and two boom lifts",
+            "followup_quote": "Full day, nine hours."
+          },
+          {
+            "what": "Anchor bolt check and grouting, axis 15-18",
+            "who": "Own workers, 2",
+            "equipment_materials": "non-shrink grout, mixer, torque wrench",
+            "duration_hours": 5,
+            "location": "Axis 15-18",
+            "work_phase": "Foundations",
+            "phase_status": "",
+            "source_quote": "Our two guys checked and grouted the anchor bolts for axis 15 to 18, about five hours",
+            "followup_quote": "Non-shrink grout, a mixer and a torque wrench."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "none",
+          "toolbox_talk": "lifting in wind",
+          "source_quote": "",
+          "followup_quote": "No incidents or near misses. Toolbox talk on lifting in wind."
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [
+          {
+            "material": "roof trusses",
+            "quantity": "1 truck",
+            "supplier": "",
+            "on_time": true,
+            "source_quote": "one truck of roof trusses at eleven, on time"
+          }
+        ],
+        "equipment_on_site": [
+          "mobile crane",
+          "2 boom lifts"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "Roof sheeting starts next week",
+          "source_quote": "Next week we start the roof sheeting"
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      }
+    },
+    {
+      "id": "dev-008",
+      "split": "dev",
+      "category": "missing_info",
+      "description": "Who installed the balcony elements is missing; cancelled pour has no cause or impact.",
+      "transcript": "Koivurinne Block A, Monday the twenty-first of December 2026, Mikko. Minus three, wet snow. We had thirteen people on site today. Sub-A Precast installed the fourth floor hollow-core slabs, grid one to six, four men with the tower crane, eight hours, done. The balcony elements for floor three were installed too, about four hours with the tower crane. The concrete for the stair core on floor four was supposed to come at one but we had to cancel it. Toolbox talk about wet snow on the deck, no incidents.",
+      "missing_required": [
+        "work_performed[1].who",
+        "deviations_delays[0].cause",
+        "deviations_delays[0].impact_hours"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "work_performed[1].who"
+          ],
+          "question_intent": "Crew for balcony elements missing.",
+          "example_question": "Who installed the balcony elements on floor 3, and how many workers?",
+          "simulated_answer": "Our own carpenters, three of them."
+        },
+        {
+          "targets": [
+            "deviations_delays[0].cause",
+            "deviations_delays[0].impact_hours"
+          ],
+          "question_intent": "Cancelled pour: cause and impact missing.",
+          "example_question": "Why was the stair core concrete cancelled, and how much time did it cost?",
+          "simulated_answer": "The concrete plant had a breakdown. We lost about four hours, and the pour moves to Wednesday."
+        }
+      ],
+      "must_not_ask": [
+        "personnel breakdown (total stated; breakdown not required)",
+        "weather (stated)",
+        "safety (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "21.12.2026",
+          "source_quote": "Monday the twenty-first of December 2026"
+        },
+        "site": {
+          "value": "Koivurinne Block A",
+          "source_quote": "Koivurinne Block A"
+        },
+        "author": {
+          "value": "Mikko",
+          "source_quote": "Mikko"
+        },
+        "weather": {
+          "conditions": "wet snow",
+          "temperature_c": -3,
+          "wind_ms": null,
+          "source_quote": "Minus three, wet snow"
+        },
+        "personnel": {
+          "own_supervisors": null,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-A Precast",
+              "workers": 4
+            }
+          ],
+          "total": 13,
+          "source_quote": [
+            "We had thirteen people on site today",
+            "Sub-A Precast installed the fourth floor hollow-core slabs, grid one to six, four men"
+          ],
+          "followup_quote": "Our own carpenters, three of them.",
+          "note": "Total stated. Partial breakdown from the work section and the follow-up answer; breakdown not required, do not ask."
+        },
+        "work_performed": [
+          {
+            "what": "Hollow-core slab installation, floor 4",
+            "who": "Sub-A Precast, 4 workers",
+            "equipment_materials": "tower crane, hollow-core slabs",
+            "duration_hours": 8,
+            "location": "Floor 4, grid 1-6",
+            "work_phase": "Precast element installation",
+            "phase_status": "completed",
+            "source_quote": "Sub-A Precast installed the fourth floor hollow-core slabs, grid one to six, four men with the tower crane, eight hours, done"
+          },
+          {
+            "what": "Balcony element installation, floor 3",
+            "who": "Own carpenters, 3",
+            "equipment_materials": "tower crane, balcony elements",
+            "duration_hours": 4,
+            "location": "Floor 3",
+            "work_phase": "Precast element installation",
+            "phase_status": "",
+            "source_quote": "The balcony elements for floor three were installed too, about four hours with the tower crane",
+            "followup_quote": "Our own carpenters, three of them."
+          }
+        ],
+        "deviations_delays": [
+          {
+            "description": "Stair core concrete (floor 4) cancelled; planned 13:00",
+            "cause": "Concrete plant breakdown",
+            "impact_hours": 4,
+            "affected_work": "Stair core pour, floor 4",
+            "notified_to": "",
+            "source_quote": "The concrete for the stair core on floor four was supposed to come at one but we had to cancel it",
+            "followup_quote": "The concrete plant had a breakdown. We lost about four hours, and the pour moves to Wednesday.",
+            "note": "Pour rescheduled to Wednesday."
+          }
+        ],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "wet snow on the deck",
+          "source_quote": "Toolbox talk about wet snow on the deck, no incidents"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [
+          "tower crane"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "",
+          "source_quote": ""
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      }
+    },
+    {
+      "id": "dev-009",
+      "split": "dev",
+      "category": "missing_info",
+      "description": "Temperature missing; electricians' hours and equipment missing; verbal instruction from architect.",
+      "transcript": "Tuesday twenty-second December 2026, Satamakatu office renovation, Anna. Grey and windy outside. Me, two own workers, four electricians from Sub-I Electric, and Sub-D Drywall had five guys, so twelve. Sub-I Electric started the cabling in the east wing ceilings. Drywall continued the partition walls on floor two east wing, five men, eight hours, scissor lift, they're about eighty percent done. Our two workers protected the new floors in the corridor with hardboard and tape, four hours. The architect came and said verbally that the meeting room glass wall should move half a metre towards the window, he will send a revised drawing. Safety walk done, no issues, no incidents.",
+      "missing_required": [
+        "weather.temperature_c",
+        "work_performed[0].duration_hours",
+        "work_performed[0].equipment_materials"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "weather.temperature_c"
+          ],
+          "question_intent": "Temperature missing.",
+          "example_question": "What was the temperature today?",
+          "simulated_answer": "Around zero degrees."
+        },
+        {
+          "targets": [
+            "work_performed[0].duration_hours",
+            "work_performed[0].equipment_materials"
+          ],
+          "question_intent": "Electricians' hours and equipment missing.",
+          "example_question": "For Sub-I Electric's cabling: how many hours, and what materials or equipment?",
+          "simulated_answer": "Eight hours. Cable and cable ties, and they used two scaffold towers."
+        }
+      ],
+      "must_not_ask": [
+        "personnel total (stated)",
+        "safety (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "22.12.2026",
+          "source_quote": "Tuesday twenty-second December 2026"
+        },
+        "site": {
+          "value": "Satamakatu office renovation",
+          "source_quote": "Satamakatu office renovation"
+        },
+        "author": {
+          "value": "Anna",
+          "source_quote": "Anna"
+        },
+        "weather": {
+          "conditions": "grey, windy",
+          "temperature_c": 0,
+          "wind_ms": null,
+          "source_quote": "Grey and windy outside",
+          "followup_quote": "Around zero degrees."
+        },
+        "personnel": {
+          "own_supervisors": 1,
+          "own_workers": 2,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-I Electric",
+              "workers": 4
+            },
+            {
+              "company_or_trade": "Sub-D Drywall",
+              "workers": 5
+            }
+          ],
+          "total": 12,
+          "source_quote": "Me, two own workers, four electricians from Sub-I Electric, and Sub-D Drywall had five guys, so twelve"
+        },
+        "work_performed": [
+          {
+            "what": "Ceiling cabling, east wing",
+            "who": "Sub-I Electric, 4 workers",
+            "equipment_materials": "cable, cable ties, 2 scaffold towers",
+            "duration_hours": 8,
+            "location": "East wing ceilings",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "started",
+            "source_quote": "Sub-I Electric started the cabling in the east wing ceilings",
+            "followup_quote": "Eight hours. Cable and cable ties, and they used two scaffold towers."
+          },
+          {
+            "what": "Partition walls (about 80% done)",
+            "who": "Sub-D Drywall, 5 workers",
+            "equipment_materials": "scissor lift",
+            "duration_hours": 8,
+            "location": "Floor 2, east wing",
+            "work_phase": "Interior partitions",
+            "phase_status": "ongoing",
+            "source_quote": "Drywall continued the partition walls on floor two east wing, five men, eight hours, scissor lift, they're about eighty percent done"
+          },
+          {
+            "what": "Floor protection in corridor",
+            "who": "Own workers, 2",
+            "equipment_materials": "hardboard, tape",
+            "duration_hours": 4,
+            "location": "Corridor",
+            "work_phase": "Temporary works and site protection",
+            "phase_status": "",
+            "source_quote": "Our two workers protected the new floors in the corridor with hardboard and tape, four hours"
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "",
+          "source_quote": "Safety walk done, no issues, no incidents"
+        },
+        "inspections": [
+          {
+            "type": "safety walk",
+            "inspector": "",
+            "result": "no issues",
+            "source_quote": "Safety walk done, no issues"
+          }
+        ],
+        "instructions_received": [
+          {
+            "from": "Architect",
+            "form": "verbal",
+            "content": "Move meeting room glass wall 0.5 m towards the window; revised drawing to follow",
+            "source_quote": "The architect came and said verbally that the meeting room glass wall should move half a metre towards the window, he will send a revised drawing"
+          }
+        ],
+        "deliveries": [],
+        "equipment_on_site": [
+          "scissor lift",
+          "2 scaffold towers"
+        ],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "",
+          "source_quote": ""
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      }
+    },
+    {
+      "id": "dev-010",
+      "split": "dev",
+      "category": "noisy",
+      "description": "Yesterday's work mentioned; speech-recognition error; opinion; hour correction; vague headcount.",
+      "transcript": "Okay, so, Wednesday twenty-third of December 2026, Northbyte hall 2, Sara. Minus twenty this morning, clear, calm. Yesterday the electricians finished the main cables, that was yesterday though. Today, two of us supervisors, three own workers, six from Sub-E Power, and a couple of guys from Sub-F Cooling. Sub-E Power terminated the main cables in the switchboards, six men, eight hours, hand tools and crimping tools. Sub-F Cooling, the killed water guys, pressure tested the roof pipes. Honestly those cooling guys are a nightmare to work with. Our three workers installed the raised floor pedestals in the white space, eight, no, seven hours, laser level and pedestal glue. Toolbox talk on cold weather, frostbite. No incidents.",
+      "missing_required": [
+        "personnel.subcontractors[Sub-F Cooling].workers",
+        "personnel.total",
+        "work_performed[1].who",
+        "work_performed[1].duration_hours",
+        "work_performed[1].equipment_materials"
+      ],
+      "expected_followups": [
+        {
+          "targets": [
+            "personnel.subcontractors[Sub-F Cooling].workers",
+            "personnel.total",
+            "work_performed[1].who"
+          ],
+          "question_intent": "'A couple of guys' is vague.",
+          "example_question": "How many workers from Sub-F Cooling were on site?",
+          "simulated_answer": "Two."
+        },
+        {
+          "targets": [
+            "work_performed[1].duration_hours",
+            "work_performed[1].equipment_materials"
+          ],
+          "question_intent": "Pressure test hours and equipment missing.",
+          "example_question": "How long did the pressure test take, and what equipment was used?",
+          "simulated_answer": "Four hours, with a hydraulic test pump and pressure gauges."
+        }
+      ],
+      "must_not_ask": [
+        "safety (stated)",
+        "weather (stated)"
+      ],
+      "gold_diary": {
+        "date": {
+          "value": "23.12.2026",
+          "source_quote": "Wednesday twenty-third of December 2026"
+        },
+        "site": {
+          "value": "Northbyte data centre hall 2",
+          "source_quote": "Northbyte hall 2"
+        },
+        "author": {
+          "value": "Sara",
+          "source_quote": "Sara"
+        },
+        "weather": {
+          "conditions": "clear, calm",
+          "temperature_c": -20,
+          "wind_ms": null,
+          "source_quote": "Minus twenty this morning, clear, calm"
+        },
+        "personnel": {
+          "own_supervisors": 2,
+          "own_workers": 3,
+          "subcontractors": [
+            {
+              "company_or_trade": "Sub-E Power",
+              "workers": 6
+            },
+            {
+              "company_or_trade": "Sub-F Cooling",
+              "workers": 2
+            }
+          ],
+          "total": 13,
+          "source_quote": "two of us supervisors, three own workers, six from Sub-E Power, and a couple of guys from Sub-F Cooling",
+          "total_is_computed": true,
+          "followup_quote": "Two."
+        },
+        "work_performed": [
+          {
+            "what": "Main cable termination in switchboards",
+            "who": "Sub-E Power, 6 workers",
+            "equipment_materials": "hand tools, crimping tools",
+            "duration_hours": 8,
+            "location": "Switchboards",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-E Power terminated the main cables in the switchboards, six men, eight hours, hand tools and crimping tools"
+          },
+          {
+            "what": "Pressure test of roof chilled water pipes",
+            "who": "Sub-F Cooling, 2 workers",
+            "equipment_materials": "hydraulic test pump, pressure gauges",
+            "duration_hours": 4,
+            "location": "Roof",
+            "work_phase": "MEP rough-in (HVAC, plumbing, electrical)",
+            "phase_status": "",
+            "source_quote": "Sub-F Cooling, the killed water guys, pressure tested the roof pipes",
+            "followup_quote": "Four hours, with a hydraulic test pump and pressure gauges.",
+            "note": "'killed water' is a speech-recognition error for 'chilled water'."
+          },
+          {
+            "what": "Raised floor pedestals",
+            "who": "Own workers, 3",
+            "equipment_materials": "laser level, pedestal glue",
+            "duration_hours": 7,
+            "location": "White space",
+            "work_phase": "Screeding and flooring",
+            "phase_status": "",
+            "source_quote": "Our three workers installed the raised floor pedestals in the white space, eight, no, seven hours, laser level and pedestal glue",
+            "note": "Self-correction: 7 h, not 8 h."
+          }
+        ],
+        "deviations_delays": [],
+        "safety": {
+          "incidents": "none",
+          "near_misses": "",
+          "toolbox_talk": "cold weather, frostbite",
+          "source_quote": "Toolbox talk on cold weather, frostbite. No incidents"
+        },
+        "inspections": [],
+        "instructions_received": [],
+        "deliveries": [],
+        "equipment_on_site": [],
+        "unusual_events": {
+          "value": "",
+          "source_quote": ""
+        },
+        "next_day_plan": {
+          "value": "",
+          "source_quote": ""
+        },
+        "attachments": {
+          "value": "",
+          "source_quote": ""
+        }
+      },
+      "traps": {
+        "exclude_past_work": "Yesterday the electricians finished the main cables",
+        "speech_recognition_error": "killed water -> chilled water",
+        "opinion_to_exclude": "Honestly those cooling guys are a nightmare to work with.",
+        "must_not_contain": [
+          "nightmare"
+        ],
+        "self_correction": "Raised floor: 7 h, not 8 h."
+      }
+    }
+  ]
+}
