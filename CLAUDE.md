@@ -10,7 +10,7 @@ and asks follow-up questions when required information is missing.
 - Free tools only: Groq (Whisper + LLM), fallback faster-whisper / Gemini free tier.
 - Simulated data only. Never real site data.
 - Out of scope: mobile app, login, Finnish, PDF, Procore/Congrid/Dalux, deploy.
-  New ideas go to ROADMAP.md, not code.
+  New ideas go to docs/roadmap.md, not code.
 
 ## Rules
 - Never open, print or read data/holdout/test_v0.json. Only eval/run_final.py
