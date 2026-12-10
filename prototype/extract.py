@@ -7,7 +7,7 @@ from groq import BadRequestError, Groq
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "openai/gpt-oss-120b"
-JSON_MODE = True  # Groq rejects replies that are not valid JSON (it can still happen: we score "no")
+RESPONSE_MODE = "strict json_schema"  # Groq forces replies to match build_schema()
 
 # Empty diary showing the model the exact shape to return.
 TEMPLATE = {
@@ -57,6 +57,30 @@ Return one JSON object in exactly this shape:
   part of the date that was not said. Do not guess it."""
 
 
+INTEGERS = {"own_supervisors", "own_workers", "workers", "total"}
+
+
+def build_schema(example, key="") -> dict:
+    """Turn TEMPLATE into a JSON Schema. Calls itself for nested parts."""
+    if isinstance(example, dict):
+        return {
+            "type": "object",
+            "properties": {k: build_schema(v, k) for k, v in example.items()},
+            "required": list(example),  # strict mode wants every key listed
+            "additionalProperties": False,
+        }
+    if isinstance(example, list):
+        return {"type": "array", "items": build_schema(example[0])}
+    if key == "source_quote":  # one quote, or a list of quotes
+        return {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}
+    if isinstance(example, bool):
+        return {"type": "boolean"}
+    if example is None:  # a value that may be left empty (null)
+        kind = "integer" if key in INTEGERS else "boolean" if key == "on_time" else "number"
+        return {"type": [kind, "null"]}
+    return {"type": "string"}
+
+
 def build_prompt() -> str:
     schema = json.loads((ROOT / "data" / "diary_schema_v0.json").read_text())
     for key in ("credits", "notes_for_reviewer"):  # not needed by the model
@@ -67,7 +91,10 @@ def build_prompt() -> str:
 def extract(transcript: str) -> str:
     load_dotenv(ROOT / ".env")  # puts GROQ_API_KEY where Groq() looks for it
     client = Groq(max_retries=5)  # the free tier limits tokens per minute, so wait and retry
-    options = {"response_format": {"type": "json_object"}} if JSON_MODE else {}
+    response_format = {
+        "type": "json_schema",
+        "json_schema": {"name": "diary", "strict": True, "schema": build_schema(TEMPLATE)},
+    }
     try:
         reply = client.chat.completions.create(
             model=MODEL,
@@ -78,10 +105,10 @@ def extract(transcript: str) -> str:
                 {"role": "system", "content": build_prompt()},
                 {"role": "user", "content": "Transcript:\n" + transcript},
             ],
-            **options,  # adds response_format only when JSON_MODE is on
+            response_format=response_format,
         )
     except BadRequestError as error:
-        # JSON mode rejects broken JSON with this code: score it as invalid, don't crash.
+        # Groq rejects broken JSON with this code: score it as invalid, don't crash.
         body = error.body if isinstance(error.body, dict) else {}
         details = body.get("error", {})
         if details.get("code") == "json_validate_failed":

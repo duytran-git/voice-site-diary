@@ -6,7 +6,7 @@ import json
 import sys
 
 from checker import check_quotes, parse_diary
-from extract import JSON_MODE, MODEL, ROOT, extract
+from extract import MODEL, RESPONSE_MODE, ROOT, extract
 
 IDS = ["dev-001", "dev-002", "dev-003"]
 OUT = ROOT / "prototype" / "out"
@@ -43,8 +43,8 @@ def main():
             path.write_text(extract(transcripts[id_]))
         rows.append((id_, *check_one(path.read_text(), transcripts[id_])))
 
-    mode = "ON (makes 'valid JSON' easier to pass)" if JSON_MODE else "OFF"
-    print(f"Model: {MODEL}   Groq JSON mode: {mode}\n")
+    print(f"Model: {MODEL}   Groq response mode: {RESPONSE_MODE}")
+    print("Note: this mode makes 'valid JSON' easier to pass.\n")
     print(f"{'scenario':<11}{'valid JSON':<13}{'quotes OK':<12}values OK (manual)")
     for id_, valid, quotes, _ in rows:
         print(f"{id_:<11}{valid:<13}{quotes:<12}{manual.get(id_) or '-'}")
