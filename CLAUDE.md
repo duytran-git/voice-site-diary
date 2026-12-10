@@ -57,4 +57,6 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 ## Commands
 
 - Python: `.venv/bin/python` (3.14)
-- Install, run, test, eval: not defined yet. Add each here once it exists.
+- Install: `.venv/bin/pip install -r requirements.txt`
+- R1 check: `.venv/bin/python prototype/run_r1.py` (`--check-only` skips Groq)
+- Test, eval: not defined yet. Add each here once it exists.
