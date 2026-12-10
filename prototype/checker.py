@@ -7,7 +7,9 @@ NOT_VALUES = {"source_quote", "followup_quote", "from_metadata", "status", "tota
 
 def quote_in_transcript(quote: str, transcript: str) -> bool:
     """True if quote appears word for word in transcript."""
-    raise NotImplementedError("Duy writes this")
+    if quote.strip() == "":
+        return False
+    return quote in transcript
 
 
 def parse_diary(text: str) -> dict | None:
