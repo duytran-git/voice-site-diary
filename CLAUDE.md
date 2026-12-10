@@ -1,0 +1,60 @@
+# voice-site-diary
+
+Turns a spoken construction site diary into a structured daily diary (JSON),
+and asks follow-up questions when required information is missing.
+
+## Scope
+- Input: English audio (1–5 min) or text transcript. Output: diary JSON + Markdown.
+- Pipeline: transcribe → extract per data/diary_schema_v0.json → completeness check
+  → max 3 follow-up questions, 1 round → final diary.
+- Free tools only: Groq (Whisper + LLM), fallback faster-whisper / Gemini free tier.
+- Simulated data only. Never real site data.
+- Out of scope: mobile app, login, Finnish, PDF, Procore/Congrid/Dalux, deploy.
+  New ideas go to ROADMAP.md, not code.
+
+## Rules
+- Never open, print or read data/holdout/test_v0.json. Only eval/run_final.py
+  may load it, once, on day 5, when Duy asks.
+- Every diary line must have a verbatim source_quote, or be marked "unconfirmed".
+  Never invent dates, headcounts or hours.
+- Tune prompts on data/dev_v0.json only.
+- Secrets live in .env; never commit or print them.
+- Show a plan before editing files. Keep functions small; Duy is learning Python,
+  so explain non-obvious code in one comment line.
+- Don't change scope or the schema without Duy's approval.
+
+## Holdout: hard stop
+
+`data/holdout/test_v0.json` is the holdout set. **Do not read it except in the
+final eval run (day 5), and only when Duy explicitly starts that run.**
+
+- "Read" covers opening, searching, parsing, summarising or diffing it,
+  including through scripts, subagents or `git show`.
+- Exclude `data/holdout/` from every recursive search or read of the repo.
+- If its contents appear by accident, stop and tell Duy.
+- Never use its contents for tuning prompts or code.
+
+## Repo map
+
+| Path | Contents |
+|---|---|
+| `data/diary_schema_v0.json` | Diary fields, provenance and extraction rules |
+| `data/dev_v0.json` | Dev split: transcripts with gold diaries |
+| `data/holdout/` | Holdout set, off limits (see above) |
+| `src/`, `prototype/`, `eval/`, `review/` | Empty so far, so not tracked by git |
+| `out/` | Generated output, gitignored |
+
+## Data
+
+- `data/diary_schema_v0.json` is the source of truth for fields and extraction
+  rules. Read it before writing extraction code; do not copy its rules here.
+- Tune and debug on the dev split only.
+
+## Secrets
+
+- `.env` is gitignored. Never print, copy or commit it or its values.
+
+## Commands
+
+- Python: `.venv/bin/python` (3.14)
+- Install, run, test, eval: not defined yet. Add each here once it exists.
