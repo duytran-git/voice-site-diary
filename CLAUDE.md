@@ -59,4 +59,5 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - Python: `.venv/bin/python` (3.14)
 - Install: `.venv/bin/pip install -r requirements.txt`
 - R1 check: `.venv/bin/python prototype/run_r1.py` (`--check-only` skips Groq)
+- R2 check: `.venv/bin/python prototype/run_r2.py` (`--check-only` skips Groq, `--show-map` prints the must_not_ask map)
 - Test, eval: not defined yet. Add each here once it exists.

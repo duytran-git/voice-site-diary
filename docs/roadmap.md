@@ -6,3 +6,4 @@ Ideas for later, not implemented yet.
 - Retry once when JSON fails to parse
 - Quote check: match whole words; numbers/dates/hours must appear in the quote
 - Eval script: run each scenario several times, report the average
+- LLM-worded follow-up questions (R2 uses fixed templates)
