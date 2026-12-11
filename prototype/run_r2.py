@@ -67,8 +67,11 @@ def find_causes(s: dict, diary: dict, missing: list, missed: list, bad: list) ->
     """Label each problem path: extraction miss, my rule, or question cap."""
     causes = []
     for p in missed:  # should have been asked, wasn't
+        parent = p.rsplit(".", 1)[0]  # 'personnel.subcontractors[Sub-G Roofing]'
         if p in missing:
             causes.append(("question cap", p))  # rule found it, the 3-question cap dropped it
+        elif "." in p and get_value(diary, parent) is None:
+            causes.append(("extraction miss", p))  # the item itself was never extracted
         elif has_content(get_value(diary, p)):
             causes.append(("extraction miss", p))  # extraction filled a value that wasn't said
         else:
