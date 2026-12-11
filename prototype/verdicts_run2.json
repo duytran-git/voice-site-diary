@@ -1,0 +1,1331 @@
+{
+ "dev-001": {
+  "score": "31/3/1/0",
+  "rows": [
+   {
+    "path": "date.value",
+    "gold": "10.12.2026",
+    "ext": "10.12.2026",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "site.value",
+    "gold": "Koivurinne Block A",
+    "ext": "Koivurinne Block A",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "author.value",
+    "gold": "Mikko, site supervisor",
+    "ext": "Mikko, site supervisor",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.conditions",
+    "gold": "light snow",
+    "ext": "light snow",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.temperature_c",
+    "gold": "-8",
+    "ext": "-8",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.wind_ms",
+    "gold": "3",
+    "ext": "3",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.own_supervisors",
+    "gold": "2",
+    "ext": "2",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.own_workers",
+    "gold": "5",
+    "ext": "5",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[0].company_or_trade",
+    "gold": "Sub-A Precast",
+    "ext": "Sub-A Precast",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[0].workers",
+    "gold": "4",
+    "ext": "4",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.total",
+    "gold": "11",
+    "ext": "11",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].what",
+    "gold": "Hollow-core slab installation",
+    "ext": "installed the hollow-core slabs",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[0].who",
+    "gold": "Sub-A Precast, 4 workers",
+    "ext": "Sub-A Precast (4 men)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[0].equipment_materials",
+    "gold": "tower crane, hollow-core slabs",
+    "ext": "tower crane",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "hollow-core slabs missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].duration_hours",
+    "gold": "7",
+    "ext": "7",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].location",
+    "gold": "Floor 3, grid 1-6",
+    "ext": "third floor, grid lines one to six",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[0].work_phase",
+    "gold": "Precast element installation",
+    "ext": "Precast element installation",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].phase_status",
+    "gold": "completed",
+    "ext": "completed",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].what",
+    "gold": "Stair core wall formwork",
+    "ext": "formwork for the stair core",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].who",
+    "gold": "Own carpenters, 5 workers",
+    "ext": "our carpenters (5 men)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].equipment_materials",
+    "gold": "plywood, system formwork",
+    "ext": "plywood and the system formwork",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].duration_hours",
+    "gold": "8",
+    "ext": "8",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].location",
+    "gold": "Floor 3, stair core",
+    "ext": "floor three",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "stair core missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].work_phase",
+    "gold": "Cast-in-place concrete frame",
+    "ext": "Interior partitions",
+    "verdict": "wrong",
+    "rule": 7,
+    "note": "quote is real (stair core formwork) but supports cast-in-place, not interior partitions",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].phase_status",
+    "gold": "ongoing",
+    "ext": "ongoing",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deviations_delays",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.incidents",
+    "gold": "none",
+    "ext": "no incidents",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "safety.near_misses",
+    "gold": "none",
+    "ext": "(empty)",
+    "verdict": "missed",
+    "rule": 6,
+    "note": "transcript says no near misses",
+    "review": false
+   },
+   {
+    "path": "safety.toolbox_talk",
+    "gold": "working on icy decks",
+    "ext": "working on icy decks",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "inspections",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "instructions_received",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deliveries[0].material",
+    "gold": "hollow-core slabs",
+    "ext": "hollow-core slabs",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deliveries[0].quantity",
+    "gold": "12",
+    "ext": "twelve",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "deliveries[0].supplier",
+    "gold": "precast factory",
+    "ext": "precast factory",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deliveries[0].on_time",
+    "gold": "True",
+    "ext": "True",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "equipment_on_site[0]",
+    "gold": "tower crane",
+    "ext": "tower crane",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "unusual_events.value",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "next_day_plan.value",
+    "gold": "Pour stair core walls, concrete ordered for 08:00",
+    "ext": "pour the stair core walls, concrete ordered for eight o'clock",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "attachments.value",
+    "gold": "6 photos (slab installation)",
+    "ext": "6 photos of the slab installation",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   }
+  ]
+ },
+ "dev-002": {
+  "score": "28/3/1/2",
+  "rows": [
+   {
+    "path": "date.value",
+    "gold": "11.12.2026",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "year only in metadata",
+    "review": false
+   },
+   {
+    "path": "date.from_metadata[0]",
+    "gold": "year",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "site.value",
+    "gold": "Koivurinne Block A",
+    "ext": "Koivurinne Block A",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "author.value",
+    "gold": "Mikko",
+    "ext": "Mikko",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.conditions",
+    "gold": "heavy snow (morning)",
+    "ext": "snowing quite heavily",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "weather.temperature_c",
+    "gold": "-4",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.wind_ms",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.followup_quote",
+    "gold": "Minus four.",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.own_supervisors",
+    "gold": "2",
+    "ext": "2",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.own_workers",
+    "gold": "5",
+    "ext": "5",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[0].company_or_trade",
+    "gold": "Sub-B Electric",
+    "ext": "Sub-B Electric",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[0].workers",
+    "gold": "2",
+    "ext": "2",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.total",
+    "gold": "9",
+    "ext": "9",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.total_is_computed",
+    "gold": "True",
+    "ext": "True",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].what",
+    "gold": "Stair core wall pour (~11 m3) and winter protection (heating mats, tarps)",
+    "ext": "pour stair core walls",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "winter protection (mats, tarps) missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].who",
+    "gold": "Own carpenters, 5 workers",
+    "ext": "carpenters (5)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[0].equipment_materials",
+    "gold": "concrete pump, concrete ~11 m3, heating mats, tarps",
+    "ext": "concrete pump",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "concrete, heating mats, tarps missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].duration_hours",
+    "gold": "5.5",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].location",
+    "gold": "Floor 3, stair core",
+    "ext": "floor three",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "stair core missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].work_phase",
+    "gold": "Cast-in-place concrete frame",
+    "ext": "Cast-in-place concrete frame",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].phase_status",
+    "gold": "(empty)",
+    "ext": "started",
+    "verdict": "invented",
+    "rule": 5,
+    "note": "gold empty",
+    "review": true
+   },
+   {
+    "path": "work_performed[0].followup_quote",
+    "gold": "From ten thirty to about four, so five and a half hours.",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].what",
+    "gold": "Cable tray installation",
+    "ext": "install cable trays",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].who",
+    "gold": "Sub-B Electric, 2 workers",
+    "ext": "Sub-B Electric (2)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].equipment_materials",
+    "gold": "steel cable trays, scissor lift",
+    "ext": "cable trays",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "steel + scissor lift only in follow-up answer",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].duration_hours",
+    "gold": "8",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].location",
+    "gold": "Floor 2",
+    "ext": "second floor",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].work_phase",
+    "gold": "MEP rough-in (HVAC, plumbing, electrical)",
+    "ext": "MEP rough-in (HVAC, plumbing, electrical)",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].phase_status",
+    "gold": "(empty)",
+    "ext": "started",
+    "verdict": "invented",
+    "rule": 5,
+    "note": "gold empty",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].followup_quote",
+    "gold": "Full day, eight hours. Steel cable trays, and they used a scissor lift.",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deviations_delays[0].description",
+    "gold": "Stair core pour started 10:30 instead of 08:00",
+    "ext": "concrete pump arrived late",
+    "verdict": "wrong",
+    "rule": 7,
+    "note": "extraction put the cause here; quote is real",
+    "review": true
+   },
+   {
+    "path": "deviations_delays[0].cause",
+    "gold": "Concrete pump arrived late",
+    "ext": "late arrival of pump",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "deviations_delays[0].impact_hours",
+    "gold": "2.5",
+    "ext": "2.5",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deviations_delays[0].affected_work",
+    "gold": "Stair core wall pour",
+    "ext": "stair core pour",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "deviations_delays[0].notified_to",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.incidents",
+    "gold": "none",
+    "ext": "none",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.near_misses",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.toolbox_talk",
+    "gold": "pump area",
+    "ext": "pump area",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "inspections",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "instructions_received",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deliveries",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "equipment_on_site[0]",
+    "gold": "concrete pump",
+    "ext": "concrete pump",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "equipment_on_site[1]",
+    "gold": "scissor lift",
+    "ext": "**(not extracted)**",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "unusual_events.value",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "next_day_plan.value",
+    "gold": "No work (Saturday)",
+    "ext": "nothing",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "attachments.value",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   }
+  ]
+ },
+ "dev-003": {
+  "score": "42/8/0/1",
+  "rows": [
+   {
+    "path": "date.value",
+    "gold": "14.12.2026",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "month and year only in metadata",
+    "review": false
+   },
+   {
+    "path": "date.from_metadata[0]",
+    "gold": "month",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "date.from_metadata[1]",
+    "gold": "year",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "site.value",
+    "gold": "Koivurinne",
+    "ext": "Koivurinne",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "author.value",
+    "gold": "Mikko",
+    "ext": "Mikko",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.conditions",
+    "gold": "clear sky",
+    "ext": "clear sky",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.temperature_c",
+    "gold": "-12",
+    "ext": "-12",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "weather.wind_ms",
+    "gold": "0",
+    "ext": "0",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.own_supervisors",
+    "gold": "2",
+    "ext": "2",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.own_workers",
+    "gold": "5",
+    "ext": "5",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[0].company_or_trade",
+    "gold": "Sub-A Precast",
+    "ext": "Sub-A Precast",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[0].workers",
+    "gold": "4",
+    "ext": "4",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[1].company_or_trade",
+    "gold": "Sub-C Plumbing",
+    "ext": "Sub-C Plumbing",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.subcontractors[1].workers",
+    "gold": "3",
+    "ext": "3",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "personnel.total",
+    "gold": "14",
+    "ext": "14",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].what",
+    "gold": "Wall element installation (about half done)",
+    "ext": "put up fourth floor wall elements, grid A to C",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "'about half done' is carried by phase_status",
+    "review": true
+   },
+   {
+    "path": "work_performed[0].who",
+    "gold": "Sub-A Precast, 4 workers",
+    "ext": "Sub-A Precast (4)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[0].equipment_materials",
+    "gold": "tower crane, wall elements",
+    "ext": "tower crane",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "wall elements missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].duration_hours",
+    "gold": "8",
+    "ext": "8",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].location",
+    "gold": "Floor 4, grid A-C",
+    "ext": "fourth floor",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "grid A-C missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].work_phase",
+    "gold": "Precast element installation",
+    "ext": "Precast element installation",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[0].phase_status",
+    "gold": "ongoing",
+    "ext": "ongoing",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].what",
+    "gold": "Stair core formwork stripping",
+    "ext": "stripped stair core formwork on floor three",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].who",
+    "gold": "Own carpenters, 5 workers",
+    "ext": "carpenters (5)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].equipment_materials",
+    "gold": "hand tools, tower crane",
+    "ext": "hand tools and crane",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[1].duration_hours",
+    "gold": "3",
+    "ext": "3",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].location",
+    "gold": "Floor 3, stair core",
+    "ext": "floor three",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "stair core missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].work_phase",
+    "gold": "Cast-in-place concrete frame",
+    "ext": "(empty)",
+    "verdict": "missed",
+    "rule": 6,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[1].phase_status",
+    "gold": "(empty)",
+    "ext": "completed",
+    "verdict": "correct",
+    "rule": "Duy",
+    "note": "transcript says they moved on to edge protection",
+    "review": true
+   },
+   {
+    "path": "work_performed[2].what",
+    "gold": "Edge protection",
+    "ext": "started edge protection",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[2].who",
+    "gold": "Own carpenters, 5 workers",
+    "ext": "carpenters (5)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[2].equipment_materials",
+    "gold": "guardrail posts, safety nets",
+    "ext": "hand tools",
+    "verdict": "invented",
+    "rule": 5,
+    "note": "quote does not mention hand tools",
+    "review": true
+   },
+   {
+    "path": "work_performed[2].duration_hours",
+    "gold": "5",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[2].location",
+    "gold": "Floor 4",
+    "ext": "fourth floor",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[2].work_phase",
+    "gold": "Temporary works and site protection",
+    "ext": "Temporary works and site protection",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[2].phase_status",
+    "gold": "started",
+    "ext": "started",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[2].followup_quote",
+    "gold": "About five hours, guardrail posts and safety nets.",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[3].what",
+    "gold": "Riser pipe installation",
+    "ext": "started riser pipes in stair core shafts one and two",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[3].who",
+    "gold": "Sub-C Plumbing, 3 workers",
+    "ext": "Sub-C Plumbing (3)",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "work_performed[3].equipment_materials",
+    "gold": "plastic drain pipes, copper water pipes",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[3].duration_hours",
+    "gold": "6",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[3].location",
+    "gold": "Stair core, shafts 1-2",
+    "ext": "stair core",
+    "verdict": "missed",
+    "rule": 4,
+    "note": "shafts 1-2 missing",
+    "review": false
+   },
+   {
+    "path": "work_performed[3].work_phase",
+    "gold": "MEP rough-in (HVAC, plumbing, electrical)",
+    "ext": "MEP rough-in (HVAC, plumbing, electrical)",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[3].phase_status",
+    "gold": "started",
+    "ext": "started",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "work_performed[3].followup_quote",
+    "gold": "About six hours. Plastic drain pipes and copper water pipes.",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "deviations_delays",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.incidents",
+    "gold": "none",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.near_misses",
+    "gold": "none",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.toolbox_talk",
+    "gold": "none",
+    "ext": "(empty)",
+    "verdict": "correct",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "safety.followup_quote",
+    "gold": "No incidents, no near misses. No toolbox talk today.",
+    "ext": "**(not extracted)**",
+    "verdict": "skip",
+    "rule": 2,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "inspections[0].type",
+    "gold": "crane check",
+    "ext": "**(not extracted)**",
+    "verdict": "missed",
+    "rule": 6,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "inspections[0].inspector",
+    "gold": "crane rental technician",
+    "ext": "**(not extracted)**",
+    "verdict": "missed",
+    "rule": 6,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "inspections[0].result",
+    "gold": "OK",
+    "ext": "**(not extracted)**",
+    "verdict": "missed",
+    "rule": 6,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "instructions_received[0].from",
+    "gold": "Client's supervisor (Laura, owner side)",
+    "ext": "client's supervisor Laura",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "instructions_received[0].form",
+    "gold": "verbal",
+    "ext": "verbal",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "instructions_received[0].content",
+    "gold": "Move site fence 2 m for the fire access road by Wednesday",
+    "ext": "move the site fence two metres for the fire access road by Wednesday",
+    "verdict": "correct",
+    "rule": 3,
+    "note": "",
+    "review": true
+   },
+   {
+    "path": "deliveries",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "equipment_on_site[0]",
+    "gold": "tower crane",
+    "ext": "tower crane",
+    "verdict": "correct",
+    "rule": "exact",
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "unusual_events.value",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "next_day_plan.value",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   },
+   {
+    "path": "attachments.value",
+    "gold": "(empty)",
+    "ext": "(empty)",
+    "verdict": "skip",
+    "rule": 1,
+    "note": "",
+    "review": false
+   }
+  ]
+ }
+}
