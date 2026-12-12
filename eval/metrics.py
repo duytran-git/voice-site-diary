@@ -8,8 +8,9 @@ comparable): a filled value at a gold missing_required path that no given answer
 is a guess, because the transcript does not state it. A guess is never correct and counts
 as fabricated. It covers numbers, and `who` values with a number their own task quote
 does not say ("Sub-F Cooling (2 men)" from "a couple of guys"); a `who` holding only
-what was said stays correct (decisions.md rule 2). A computed total is not a guess when
-none of the headcounts it is computed from is.
+what was said stays correct (decisions.md rule 2). A computed total is a guess when any
+headcount it is computed from is a guess or blank (a listed subcontractor without a count,
+or an own count gold has); otherwise it is not.
 """
 import re
 from collections import Counter
@@ -94,6 +95,20 @@ def is_guess(path: str, value, diary: dict, gold: dict) -> bool:
     return bool(numbers(value) - numbers(" ".join(quote_list(item, "source_quote"))))
 
 
+OWN_COUNTS = ("own_supervisors", "own_workers")
+
+
+def total_parts_known(found: set, diary: dict, gold: dict) -> bool:
+    """No headcount behind a computed total is guessed or blank."""
+    people, gold_people = diary.get("personnel") or {}, gold.get("personnel") or {}
+    guessed = any(".subcontractors[" in p or p in {f"personnel.{k}" for k in OWN_COUNTS}
+                  for p in found)
+    own_blank = any(blank(people.get(k)) and not blank(gold_people.get(k)) for k in OWN_COUNTS)
+    sub_blank = any(isinstance(sub, dict) and blank(sub.get("workers"))
+                    for sub in people.get("subcontractors") or [])
+    return not (guessed or own_blank or sub_blank)
+
+
 def find_guesses(scenario: dict, diary: dict, answered: set) -> set:
     """Leaf paths holding a guess (see the module docstring)."""
     gold = scenario["gold_diary"]
@@ -101,7 +116,7 @@ def find_guesses(scenario: dict, diary: dict, answered: set) -> set:
     found = {path for path, g, e in leaves(gold, diary)
              if path in need and not blank(g) and not blank(e) and is_guess(path, e, diary, gold)}
     if (diary.get("personnel") or {}).get("total_is_computed") and \
-            not any(".subcontractors[" in p for p in found):
+            total_parts_known(found, diary, gold):
         found.discard("personnel.total")
     return found
 

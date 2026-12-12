@@ -172,8 +172,28 @@ class GuessTest(unittest.TestCase):
         self.assertEqual(answered, {"personnel.subcontractors[0].workers"})
         self.assertEqual(find_guesses(COUPLE, diary, answered), {"work_performed[0].who"})
 
+    def test_computed_total_on_blank_count_is_a_guess(self):
+        diary = couple_diary(workers=None)
+        diary["personnel"]["total"] = 5  # the model summed a count it left blank
+        self.assertIn("personnel.total", find_guesses(COUPLE, diary, set()))
+
+    def test_computed_total_on_blank_own_count_is_a_guess(self):
+        diary = couple_diary()
+        diary["personnel"]["own_workers"] = None  # gold has 3
+        answered = {"personnel.subcontractors[0].workers"}
+        self.assertIn("personnel.total", find_guesses(COUPLE, diary, answered))
+
+    def test_unstated_own_count_does_not_make_a_guess(self):
+        # own_supervisors is blank in gold and extraction: nothing missing behind the total
+        diary = couple_diary()
+        diary["personnel"]["own_supervisors"] = None
+        answered = {"personnel.subcontractors[0].workers"}
+        self.assertNotIn("personnel.total", find_guesses(COUPLE, diary, answered))
+
     def test_who_with_only_said_words_is_kept(self):
-        self.assertEqual(find_guesses(COUPLE, couple_diary(None, "Sub-F Cooling"), set()), set())
+        # (its computed total, 3 with Sub-F blank, is a guess: see the tests above)
+        guessed = find_guesses(COUPLE, couple_diary(None, "Sub-F Cooling"), set())
+        self.assertNotIn("work_performed[0].who", guessed)
 
 
 if __name__ == "__main__":
