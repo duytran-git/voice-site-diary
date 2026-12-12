@@ -41,7 +41,10 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 | `data/diary_schema_v0.json` | Diary fields, provenance and extraction rules |
 | `data/dev_v0.json` | Dev split: transcripts with gold diaries |
 | `data/holdout/` | Holdout set, off limits (see above) |
-| `src/`, `prototype/`, `eval/`, `review/` | Empty so far, so not tracked by git |
+| `prototype/` | Pipeline prototype (extract, evidence check, follow-up questions) |
+| `eval/` | Dev scoreboard (`eval/eval.py`) |
+| `results/` | `dev_scoreboard.md` (tracked), `free_text_spotcheck.md` |
+| `src/`, `review/` | Empty so far, so not tracked by git |
 | `out/` | Generated output, gitignored |
 
 ## Data
@@ -67,7 +70,8 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - Repeat a prompt version on dev (Groq): `.venv/bin/python prototype/repeat_runs.py v4 1 2 3`; summary: `.venv/bin/python prototype/compare_runs.py --versions v3 v4`
 - Evidence check on saved runs (no Groq): `.venv/bin/python prototype/compare_runs.py --evidence v4` (off / base / base + equipment rule)
 - Test (no Groq): `.venv/bin/python -m unittest discover -s prototype -p "test_*.py"`
-- Eval: not defined yet. Add it here once it exists.
+- Eval (dev scoreboard, Groq): `.venv/bin/python eval/eval.py --runs 3` (10 dev scenarios, --ask off and on, writes `results/dev_scoreboard.md` and `results/free_text_spotcheck.md`; raw replies in `out/eval/<version>/run<k>/`, resumable); `--score-only` rescores saved replies without Groq
+- Eval tests (no Groq): `.venv/bin/python -m unittest discover -s eval -p "test_*.py"`
 
 ## Day report template
 

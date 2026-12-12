@@ -1,0 +1,121 @@
+"""Unit tests for the eval matchers, path mapping and simulated answers. No Groq calls."""
+import unittest
+
+from match import date_ok, is_correct, kind_of, recall, tokens
+from metrics import fabrication_group, is_forbidden, question_stats, score_fabrication
+from simanswers import simulate
+from walk import leaves, to_gold_path
+
+
+def task(what, who="", hours=None, quote=""):
+    return {"what": what, "who": who, "equipment_materials": "", "duration_hours": hours,
+            "source_quote": quote}
+
+
+class MatchTest(unittest.TestCase):
+    def test_number_words_become_digits(self):
+        self.assertEqual(tokens("twenty one guys, eleven m3"), ["21", "guys", "11", "m", "3"])
+
+    def test_numbers_exact_no_tolerance(self):
+        self.assertTrue(is_correct("work_performed[0].duration_hours", 5.5, "5.5"))
+        self.assertFalse(is_correct("work_performed[0].duration_hours", 8, 7))
+
+    def test_date_skips_metadata_parts(self):
+        self.assertTrue(date_ok("14.12.2026", "14", ["month", "year"]))
+        self.assertTrue(date_ok("11.12.2026", "11.12", ["year"]))
+        self.assertFalse(date_ok("10.12.2026", "10.12", []))
+        self.assertTrue(date_ok("10.12.2026", "2026-12-10", []))
+
+    def test_none_class(self):
+        self.assertTrue(is_correct("safety.incidents", "none", "No incidents"))
+        self.assertTrue(is_correct("safety.incidents", "none", "nobody got hurt"))
+        self.assertFalse(is_correct("safety.incidents", "none", "cut finger"))
+
+    def test_free_text_stems(self):
+        self.assertGreaterEqual(recall("heavy snow (morning)", "snowing quite heavily"), 0.5)
+        self.assertFalse(is_correct("site.value", "Koivurinne Block A", "Harjula school"))
+
+    def test_who_needs_gold_headcount(self):
+        self.assertTrue(is_correct("work_performed[0].who", "Sub-A Precast, 4 workers",
+                                   "Sub-A Precast, four men"))
+        self.assertFalse(is_correct("work_performed[0].who", "Sub-A Precast, 4 workers",
+                                    "Sub-A Precast"))
+
+    def test_kinds(self):
+        self.assertEqual(kind_of("date.value"), "date")
+        self.assertEqual(kind_of("work_performed[2].work_phase"), "enum")
+        self.assertEqual(kind_of("deliveries[0].on_time"), "enum")
+        self.assertEqual(kind_of("equipment_on_site[0]"), "text")
+
+
+class WalkTest(unittest.TestCase):
+    def test_list_items_paired_by_words_not_position(self):
+        gold = {"work_performed": [task("slab installation"), task("stair formwork")]}
+        ext = {"work_performed": [task("stair formwork"), task("slab installation")]}
+        pairs = {p: e for p, g, e in leaves(gold, ext) if p.endswith("what")}
+        self.assertEqual(pairs["work_performed[0].what"], "slab installation")
+        self.assertEqual(to_gold_path("work_performed[0].who", ext, gold), "work_performed[1].who")
+
+    def test_extra_item_is_labelled(self):
+        gold = {"work_performed": [task("slab installation")]}
+        ext = {"work_performed": [task("slab installation"), task("crane repair")]}
+        self.assertIn(("work_performed[+1].what", None, "crane repair"), list(leaves(gold, ext)))
+
+    def test_subcontractor_name_maps_to_gold(self):
+        gold = {"personnel": {"subcontractors": [{"company_or_trade": "Sub-G Roofing", "workers": 4}]}}
+        ext = {"personnel": {"subcontractors": [{"company_or_trade": "Sub-G Roofing roofers",
+                                                 "workers": None}]}}
+        self.assertEqual(to_gold_path("personnel.subcontractors[Sub-G Roofing roofers].workers",
+                                      ext, gold), "personnel.subcontractors[Sub-G Roofing].workers")
+
+
+SCENARIO = {
+    "transcript": "The roofers laid membrane. Safety was fine.",
+    "gold_diary": {"weather": {"temperature_c": -4, "followup_quote": "Minus four."},
+                   "work_performed": [task("membrane laying", hours=8)]},
+    "missing_required": ["weather.temperature_c", "work_performed[0].duration_hours"],
+    "expected_followups": [
+        {"targets": ["weather.temperature_c"], "simulated_answer": "Minus four."},
+        {"targets": ["work_performed[0].duration_hours"], "simulated_answer": "Eight hours."}],
+    "must_not_ask": ["safety (stated)"],
+}
+
+
+class AnswerAndQuestionTest(unittest.TestCase):
+    def diary(self):
+        return {"weather": {"temperature_c": None, "source_quote": ""},
+                "work_performed": [task("membrane laying", quote="The roofers laid membrane.")]}
+
+    def test_gold_value_with_verbatim_answer(self):
+        questions = [{"targets": ["weather.temperature_c"]},
+                     {"targets": ["work_performed[0].duration_hours", "work_performed[0].who"]}]
+        got = simulate(SCENARIO, self.diary(), questions)
+        self.assertEqual(got, [("weather.temperature_c", -4, "Minus four."),
+                               ("work_performed[0].duration_hours", 8, "Eight hours.")])
+
+    def test_question_stats(self):
+        questions = [{"targets": ["safety"]}, {"targets": ["weather.temperature_c"]}]
+        missing = ["safety", "weather.temperature_c", "work_performed[0].duration_hours"]
+        stats = question_stats(SCENARIO, self.diary(), questions, missing)
+        self.assertEqual((stats["questions"], stats["needed"], stats["must_not"],
+                          stats["cap_dropped"]), (2, 1, 1, 1))
+
+    def test_parent_target_hits_child_forbidden(self):
+        self.assertTrue(is_forbidden("safety", ["safety.toolbox_talk"]))
+        self.assertFalse(is_forbidden("weather.conditions", ["safety"]))
+
+    def test_fabrication_needs_real_quote(self):
+        diary = {"site": {"value": "X", "source_quote": "not said"},
+                 "date": {"value": "1.1", "source_quote": "Safety was fine."},
+                 "weather": {"temperature_c": -4, "source_quote": "", "followup_quote": "Minus four."}}
+        counts = score_fabrication(diary, SCENARIO["transcript"], {"Minus four."})
+        self.assertEqual((counts["vals_all"], counts["fab_all"], counts["fab_date"]), (3, 1, 0))
+
+    def test_fabrication_groups(self):
+        self.assertEqual(fabrication_group("personnel.subcontractors[0].workers"), "personnel")
+        self.assertEqual(fabrication_group("deviations_delays[1].impact_hours"), "hours")
+        self.assertIsNone(fabrication_group("work_performed[0].work_phase"))
+
+
+if __name__ == "__main__":
+    unittest.main()
