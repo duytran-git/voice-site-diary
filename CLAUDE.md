@@ -94,6 +94,7 @@ Claude does not run `eval/run_final.py` without `--dry-run`.
 - Eval (dev scoreboard, Groq): `.venv/bin/python eval/eval.py --runs 3` (10 dev scenarios, --ask off and on, writes `results/dev_scoreboard.md` and `results/free_text_spotcheck.md`; raw replies in `out/eval/<version>/run<k>/`, resumable; on Groq's daily token limit it waits and retries, up to 6 h); `--score-only` rescores saved replies without Groq
 - Eval dry run (no Groq, no data read): `.venv/bin/python eval/eval.py --dry-run [--set test]` checks paths and flags only
 - Final test run: see "Final test run" above (`eval/run_final.py`, Duy starts it)
+- WER (no Groq): `.venv/bin/python eval/wer.py` (Whisper transcripts in `prototype/out/a1-a5.json` vs dev transcripts mapped in `data/audio_refs.json`; writes `results/wer.md`)
 - Eval tests (no Groq): `.venv/bin/python -m unittest discover -s eval -p "test_*.py"`
 
 ## Day report template
