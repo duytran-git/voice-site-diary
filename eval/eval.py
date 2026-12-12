@@ -34,7 +34,8 @@ from checker import parse_diary
 from evidence import check_evidence
 from extract import MODEL, PROMPT_VERSION, PROMPTS, ROOT, extract
 from followup import build_questions
-from metrics import question_stats, score_fabrication, score_values
+from metrics import (answered_paths, find_guesses, guess_counts, question_stats,
+                     score_fabrication, score_values)
 from missing import find_missing
 from patience import GaveUp, Patience, call_patiently, rate_headers
 from report import write_scoreboard, write_spotcheck
@@ -190,9 +191,10 @@ def score_scenario(s: dict, raw: str) -> dict:
     answers = simulate(s, diary, questions)
     merged, _ = merge_answers(diary, answers)
     out = {"invalid": invalid}
-    for mode, d, texts in (("off", diary, set()), ("on", merged, {a[2] for a in answers})):
-        counts, invented, verdicts = score_values(s, d)
-        counts += score_fabrication(d, s["transcript"], texts)
+    for mode, d, given in (("off", diary, []), ("on", merged, answers)):
+        guessed = find_guesses(s, d, answered_paths(s, diary, given))
+        counts, invented, verdicts = score_values(s, d, guessed)
+        counts += score_fabrication(d, s["transcript"], {a[2] for a in given}) + guess_counts(guessed)
         counts["diaries"] = 1
         out[mode] = (counts, invented, verdicts)
     out["on"][0].update(question_stats(s, diary, questions, missing))

@@ -94,6 +94,13 @@ def block_supported(block, transcript: str, answers: set) -> bool:
             and all(f in answers for f in followups))
 
 
+def paired_item(field: str, i: int, diary: dict, gold: dict) -> dict | None:
+    """The extracted item that leaves() pairs with gold item i, or None."""
+    items = diary.get(field) or []
+    pairs, _ = match_items(gold.get(field) or [], items)
+    return items[pairs[i]] if i in pairs else None
+
+
 def gold_index(field: str, j: int, diary: dict, gold: dict) -> int | None:
     pairs, _ = match_items(gold.get(field) or [], diary.get(field) or [])
     return next((i for i, e in pairs.items() if e == j), None)

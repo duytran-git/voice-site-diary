@@ -2,7 +2,8 @@
 import unittest
 
 from match import date_ok, is_correct, kind_of, recall, tokens
-from metrics import fabrication_group, is_forbidden, question_stats, score_fabrication
+from metrics import (answered_paths, fabrication_group, find_guesses, guess_counts, is_forbidden,
+                     question_stats, score_fabrication, score_values)
 from simanswers import simulate
 from walk import leaves, to_gold_path
 
@@ -125,6 +126,54 @@ class AnswerAndQuestionTest(unittest.TestCase):
         self.assertEqual(fabrication_group("personnel.subcontractors[0].workers"), "personnel")
         self.assertEqual(fabrication_group("deviations_delays[1].impact_hours"), "hours")
         self.assertIsNone(fabrication_group("work_performed[0].work_phase"))
+
+
+COUPLE = {  # dev-010 pattern: "a couple of guys" is not a headcount
+    "id": "toy", "transcript": "Three own workers and a couple of guys from Sub-F Cooling. "
+                               "Sub-F Cooling pressure tested the pipes.",
+    "missing_required": ["personnel.subcontractors[Sub-F Cooling].workers", "personnel.total",
+                         "work_performed[0].who"],
+    "gold_diary": {
+        "personnel": {"own_workers": 3, "total": 5, "total_is_computed": True,
+                      "subcontractors": [{"company_or_trade": "Sub-F Cooling", "workers": 2}],
+                      "source_quote": "Three own workers and a couple of guys from Sub-F Cooling",
+                      "followup_quote": "Two."},
+        "work_performed": [task("pressure test", "Sub-F Cooling, 2 workers",
+                                quote="Sub-F Cooling pressure tested the pipes")]},
+}
+
+
+def couple_diary(workers=2, who="Sub-F Cooling (2 men)"):
+    return {"personnel": {"own_workers": 3, "total": 3 + (workers or 0), "total_is_computed": True,
+                          "subcontractors": [{"company_or_trade": "Sub-F Cooling", "workers": workers}],
+                          "source_quote": "Three own workers and a couple of guys from Sub-F Cooling"},
+            "work_performed": [task("pressure test", who, quote="Sub-F Cooling pressure tested the pipes")]}
+
+
+class GuessTest(unittest.TestCase):
+    def test_unsaid_numbers_are_guesses(self):
+        guessed = find_guesses(COUPLE, couple_diary(), set())
+        self.assertEqual(guessed, {"personnel.subcontractors[0].workers", "personnel.total",
+                                   "work_performed[0].who"})
+        self.assertEqual(guess_counts(guessed), {"fab_all": 3, "fab_personnel": 2})
+
+    def test_guess_is_never_correct(self):
+        diary = couple_diary()
+        before, _, _ = score_values(COUPLE, diary)
+        after, _, _ = score_values(COUPLE, diary, find_guesses(COUPLE, diary, set()))
+        self.assertEqual(before["tp"] - after["tp"], 3)
+        self.assertEqual(after["req_gold"], before["req_gold"])
+        self.assertEqual(before["req_ok"] - after["req_ok"], 2)  # total and who are required
+
+    def test_answered_count_is_not_a_guess_and_frees_computed_total(self):
+        diary = couple_diary()
+        answers = [("personnel.subcontractors[Sub-F Cooling].workers", 2, "Two.")]
+        answered = answered_paths(COUPLE, diary, answers)
+        self.assertEqual(answered, {"personnel.subcontractors[0].workers"})
+        self.assertEqual(find_guesses(COUPLE, diary, answered), {"work_performed[0].who"})
+
+    def test_who_with_only_said_words_is_kept(self):
+        self.assertEqual(find_guesses(COUPLE, couple_diary(None, "Sub-F Cooling"), set()), set())
 
 
 if __name__ == "__main__":

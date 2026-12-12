@@ -2,14 +2,24 @@
 
 Gold = the full gold diary in both modes (rule D3), so --ask off cannot reach fields
 that only a follow-up answer gives.
+
+Guess rule (day 5, changes the metric definitions; scoreboards before it are not
+comparable): a filled value at a gold missing_required path that no given answer filled
+is a guess, because the transcript does not state it. A guess is never correct and counts
+as fabricated. It covers numbers, and `who` values with a number their own task quote
+does not say ("Sub-F Cooling (2 men)" from "a couple of guys"); a `who` holding only
+what was said stays correct (decisions.md rule 2). A computed total is not a guess when
+none of the headcounts it is computed from is.
 """
 import re
 from collections import Counter
 
 import prototype_path  # noqa: F401
-from match import blank, generic, is_correct, kind_of, recall
+from answers import field_path
+from match import blank, generic, is_correct, kind_of, recall, tokens
 from run_r2 import NOT_ASK_MAP, phrase
-from walk import block_supported, blocks, filled_values, leaves, to_gold_path
+from walk import (HEADCOUNT, LIST_ITEM, block_supported, blocks, filled_values, leaves,
+                  paired_item, quote_list, to_gold_path)
 
 # Required fields, the same ones missing.py asks about.
 REQUIRED = {"date.value", "site.value", "author.value", "weather.conditions",
@@ -52,8 +62,63 @@ def score_leaf(counts: Counter, path: str, gold, ext, meta) -> bool | None:
     return ok
 
 
-def score_values(scenario: dict, diary: dict) -> tuple[Counter, Counter, list]:
-    """(counts for completeness / F1 / invented, invented values by field, free-text verdicts)."""
+def leaf_path(path: str, gold: dict) -> str | None:
+    """A gold path as leaves() writes it: subcontractor name -> position, 'safety' -> incidents."""
+    if m := HEADCOUNT.fullmatch(path):
+        subs = [str(s.get("company_or_trade", "")).lower()
+                for s in (gold.get("personnel") or {}).get("subcontractors") or []]
+        name = m.group(1).lower()
+        return f"personnel.subcontractors[{subs.index(name)}].workers" if name in subs else None
+    return field_path(path)
+
+
+def answered_paths(scenario: dict, diary: dict, answers: list) -> set:
+    """Leaf paths that a given follow-up answer filled."""
+    gold = scenario["gold_diary"]
+    paths = (to_gold_path(target, diary, gold) for target, _, _ in answers)
+    return {leaf_path(p, gold) for p in paths if p} - {None}
+
+
+def numbers(text) -> set:
+    return {w for w in tokens(str(text)) if w.isdigit()}
+
+
+def is_guess(path: str, value, diary: dict, gold: dict) -> bool:
+    """Numbers are guesses; a `who` is one when it has a number its task quote doesn't say."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return True
+    m = LIST_ITEM.fullmatch(path)
+    if not (m and path.endswith(".who")):
+        return False
+    item = paired_item(m.group(1), int(m.group(2)), diary, gold) or {}
+    return bool(numbers(value) - numbers(" ".join(quote_list(item, "source_quote"))))
+
+
+def find_guesses(scenario: dict, diary: dict, answered: set) -> set:
+    """Leaf paths holding a guess (see the module docstring)."""
+    gold = scenario["gold_diary"]
+    need = {leaf_path(p, gold) for p in scenario["missing_required"]} - answered
+    found = {path for path, g, e in leaves(gold, diary)
+             if path in need and not blank(g) and not blank(e) and is_guess(path, e, diary, gold)}
+    if (diary.get("personnel") or {}).get("total_is_computed") and \
+            not any(".subcontractors[" in p for p in found):
+        found.discard("personnel.total")
+    return found
+
+
+def guess_counts(guessed: set) -> Counter:
+    """Guesses as fabricated values, overall and per reported group."""
+    counts = Counter()
+    for path in guessed:
+        for group in ("all", fabrication_group(path)):
+            if group:
+                counts[f"fab_{group}"] += 1
+    return counts
+
+
+def score_values(scenario: dict, diary: dict, guessed: set = frozenset()) -> tuple[Counter, Counter, list]:
+    """(counts for completeness / F1 / invented, invented values by field, free-text verdicts).
+    A guessed path is scored wrong whatever its value."""
     gold = scenario["gold_diary"]
     meta = (gold.get("date") or {}).get("from_metadata") or []
     counts, invented, verdicts = Counter(), Counter(), []
@@ -64,6 +129,11 @@ def score_values(scenario: dict, diary: dict) -> tuple[Counter, Counter, list]:
         if blank(g):
             invented[generic(path)] += 1
             counts["invented"] += 1
+        if path in guessed:
+            counts["req_gold"] += generic(path) in REQUIRED
+            counts["fp"] += 1
+            counts["fn"] += 1
+            continue
         ok = score_leaf(counts, path, g, e, meta)
         if ok is not None and kind_of(path) in FREE_TEXT:
             verdicts.append({"path": path, "gold": g, "ext": e, "ok": ok,
