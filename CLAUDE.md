@@ -64,4 +64,5 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - Transcribe (Groq Whisper): `.venv/bin/python prototype/transcribe.py data/audio/a1.mp3` (writes `prototype/out/a1.json`)
 - Pipeline (audio -> diary): `.venv/bin/python prototype/pipeline.py data/audio/a1.mp3` (writes `prototype/out/a1_diary.json`)
 - Compare run 2 vs current extractions (no Groq): `.venv/bin/python prototype/compare_runs.py`
+- Repeat a prompt version on dev (Groq): `.venv/bin/python prototype/repeat_runs.py v4 1 2 3`; summary: `.venv/bin/python prototype/compare_runs.py --versions v3 v4`
 - Test, eval: not defined yet. Add each here once it exists.

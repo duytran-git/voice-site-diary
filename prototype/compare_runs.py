@@ -1,11 +1,16 @@
 """Compare saved run 2 extractions with the current ones. No Groq calls, dev split only.
 
 Usage: .venv/bin/python prototype/compare_runs.py
+       .venv/bin/python prototype/compare_runs.py --versions v3 v4   (repeated runs per prompt version)
 Before = prototype/out/run2/ (R1) and prototype/out/r2/run2/ (R2).
 After  = prototype/out/ (R1) and prototype/out/r2/ (R2).
 List items are matched to gold by shared words, not by position.
 """
+import contextlib
+import io
 import json
+import statistics
+import sys
 
 from checker import NOT_VALUES, check_quotes, parse_diary
 from extract import ROOT
@@ -13,6 +18,7 @@ from run_r2 import IDS as R2_IDS, run_one
 
 R1_IDS = ["dev-001", "dev-002", "dev-003"]
 OUT = ROOT / "prototype" / "out"
+VERSIONS = OUT / "versions"  # written by repeat_runs.py
 FOLDERS = {"R1": (OUT / "run2", OUT), "R2": (OUT / "r2" / "run2", OUT / "r2")}
 NAME_KEYS = ("what", "description", "material", "type", "content", "company_or_trade")
 
@@ -171,8 +177,81 @@ def print_rules(scenarios):
                 print(f"      new rule 6: {row}")
 
 
+def run_stats(run_dir, scenarios) -> dict:
+    """R2 hits, summed R1 rule 5/6 counts and 2 spot checks for one saved run."""
+    with contextlib.redirect_stdout(io.StringIO()):  # hide run_one's length warnings
+        hits = sum(run_one(scenarios[i], load(run_dir / "r2", i))["ok"] for i in R2_IDS)
+    rule5 = rule6 = 0
+    for id_ in R1_IDS:
+        invented, missed = rule_rows(scenarios[id_]["gold_diary"], load(run_dir / "r1", id_) or {})
+        rule5, rule6 = rule5 + len(invented), rule6 + len(missed)
+    dev008 = load(run_dir / "r2", "dev-008") or {}
+    dev003 = load(run_dir / "r1", "dev-003") or {}
+    return {"hits": hits, "rule5": rule5, "rule6": rule6,
+            "dev-008 delay": bool(dev008.get("deviations_delays")),
+            "dev-003 total": (dev003.get("personnel") or {}).get("total") is not None}
+
+
+RUNS_NEEDED = 3  # a version needs this many complete runs to be compared on median
+
+
+def is_complete(run_dir) -> bool:
+    """A run is complete when every R1 and R2 file was saved (invalid JSON still counts)."""
+    return all((run_dir / "r1" / f"{i}.json").exists() for i in R1_IDS) and \
+        all((run_dir / "r2" / f"{i}.json").exists() for i in R2_IDS)
+
+
+def failed_calls(version) -> list:
+    """Failed Groq calls logged by repeat_runs.py, marked if the file was saved later."""
+    log = VERSIONS / version / "failures.jsonl"
+    lines = log.read_text().splitlines() if log.exists() else []
+    out = []
+    for f in map(json.loads, lines):
+        saved = (VERSIONS / version / f"run{f['run']}" / f["check"] / f"{f['id']}.json").exists()
+        later = " (saved on a later try)" if saved else ""
+        out.append(f"{f['time']} run{f['run']}/{f['check']}/{f['id']}: {f['error']} {f['status']}{later}")
+    return out
+
+
+def version_summary(version, scenarios) -> dict | None:
+    """Print one version's results; return its medians, or None if incomplete."""
+    runs = [r for r in sorted((VERSIONS / version).glob("run*")) if is_complete(r)]
+    complete = len(runs) >= RUNS_NEEDED
+    print(f"\n{version}: {len(runs)}/{RUNS_NEEDED} runs complete" + ("" if complete else "  INCOMPLETE, not compared"))
+    for line in failed_calls(version):
+        print(f"  failed call: {line}")
+    if not runs:
+        return None
+    stats = [run_stats(r, scenarios) for r in runs]
+    hits = [s["hits"] for s in stats]
+    medians = {"hits": statistics.median(hits)}
+    print(f"  R2 hits min/median/max: {min(hits)}/{medians['hits']}/{max(hits)}   per run {hits}")
+    for key in ("rule5", "rule6"):
+        values = [s[key] for s in stats]
+        medians[key] = statistics.median(values)
+        print(f"  {key} median: {medians[key]}   per run {values}")
+    for key in ("dev-008 delay", "dev-003 total"):
+        print(f"  {key} present: " + " ".join("yes" if s[key] else "no" for s in stats))
+    return medians if complete else None
+
+
+def print_versions(versions, scenarios):
+    print("== Prompt versions (R2 hits of 5; rule 5/6 summed over dev-001/002/003) ==")
+    results = {v: version_summary(v, scenarios) for v in versions}
+    compared = {v: m for v, m in results.items() if m is not None}
+    if len(compared) < 2:
+        print("\nNo winner: fewer than 2 complete versions.")
+        return
+    # Highest median R2 hits wins; on a tie, the lower median rule 5 count wins.
+    winner = max(compared, key=lambda v: (compared[v]["hits"], -compared[v]["rule5"]))
+    print(f"\nWinner: {winner} (median R2 hits, tie broken by lower median rule 5)")
+
+
 def main():
     scenarios = load_scenarios()
+    if "--versions" in sys.argv:
+        print_versions(sys.argv[sys.argv.index("--versions") + 1:], scenarios)
+        return
     print_r2(scenarios)
     print_quotes(scenarios)
     print_known()

@@ -43,7 +43,7 @@ TEMPLATE = {
     "attachments": {"value": "", "source_quote": ""},
 }
 
-PROMPT = """You turn a spoken construction site diary into JSON.
+BASE_PROMPT = """You turn a spoken construction site diary into JSON.
 Follow every rule in this schema:
 {schema}
 
@@ -54,13 +54,29 @@ Return one JSON object in exactly this shape:
 - source_quote is copied character for character from the transcript. If the facts
   come from several places, use a list of quotes. If nothing supports the block, use "".
 - There is no recording metadata and there are no follow-up answers. Leave out any
-  part of the date that was not said. Do not guess it.
+  part of the date that was not said. Do not guess it."""
+
+RULES_V3 = """
 - Fill a value only if words in the transcript state it, and those words are in the
   block's source_quote. If nothing states it, leave it empty. Never guess or infer,
   including phase_status and equipment_materials.
 - Go through the transcript in order, task by task. Every task, delay, delivery and
   subcontractor that is mentioned gets its own item, even if some of its details are
   missing. Do not drop or merge any."""
+
+RULES_V4 = """
+- Fill a value only if words in the transcript state it, and those words are in the
+  block's source_quote. If nothing states it, leave it empty. Never guess or infer,
+  including phase_status and equipment_materials.
+- A number that is spoken (e.g. 'fourteen in total') is stated, not inferred: fill it,
+  and the source_quote must contain it.
+- Go through the transcript in order, task by task. A task = one activity by one crew.
+  Supporting measures (e.g. winter protection, heating mats, tarps for a pour) belong
+  to that task, not a new one. Every task, delay, delivery and subcontractor that is
+  mentioned gets its own item, even if some of its details are missing. Do not drop any."""
+
+PROMPTS = {"v3": BASE_PROMPT + RULES_V3, "v4": BASE_PROMPT + RULES_V4}
+PROMPT_VERSION = "v4"  # used by run_r1, run_r2 and pipeline; decisions.md says why
 
 
 INTEGERS = {"own_supervisors", "own_workers", "workers", "total"}
@@ -87,14 +103,14 @@ def build_schema(example, key="") -> dict:
     return {"type": "string"}
 
 
-def build_prompt() -> str:
+def build_prompt(version: str = PROMPT_VERSION) -> str:
     schema = json.loads((ROOT / "data" / "diary_schema_v0.json").read_text())
     for key in ("credits", "notes_for_reviewer"):  # not needed by the model
         del schema[key]
-    return PROMPT.format(schema=json.dumps(schema), template=json.dumps(TEMPLATE))
+    return PROMPTS[version].format(schema=json.dumps(schema), template=json.dumps(TEMPLATE))
 
 
-def extract(transcript: str) -> str:
+def extract(transcript: str, version: str = PROMPT_VERSION) -> str:
     load_dotenv(ROOT / ".env")  # puts GROQ_API_KEY where Groq() looks for it
     client = Groq(max_retries=5)  # the free tier limits tokens per minute, so wait and retry
     response_format = {
@@ -108,7 +124,7 @@ def extract(transcript: str) -> str:
             reasoning_effort="low",
             max_completion_tokens=4000,
             messages=[
-                {"role": "system", "content": build_prompt()},
+                {"role": "system", "content": build_prompt(version)},
                 {"role": "user", "content": "Transcript:\n" + transcript},
             ],
             response_format=response_format,

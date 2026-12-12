@@ -75,3 +75,26 @@ New problems from the rules:
 - dev-003 personnel.total left empty although "fourteen" is said (rule (a) too strict?).
 
 R2 still FAIL (2/5, need 4). Prompt kept as is for now; next change is Duy's call.
+
+## Extraction prompt v3 vs v4 (3 runs each)
+
+v4 = v3 plus two changes in `prototype/extract.py`: a spoken number is stated, not
+inferred (fill it, quote must contain it); a task = one activity by one crew, with
+supporting measures (winter protection, heating mats, tarps) inside that task.
+Each version ran 3 times on dev (R1 dev-001/002/003 + R2 dev-002/006/007/008/009) with
+`prototype/repeat_runs.py`; v3 run 1 reuses the run 3 outputs. No failed Groq calls.
+Summary from `prototype/compare_runs.py --versions v3 v4`:
+
+| | v3 | v4 |
+|---|---|---|
+| R2 hits min/median/max | 2/2/2 | 2/2/3 |
+| Rule 5 median (per run) | 5 (6, 5, 0) | 2 (2, 7, 1) |
+| Rule 6 median (per run) | 7 (6, 8, 7) | 5 (5, 5, 7) |
+| dev-008 delay present | no, no, yes | no, yes, yes |
+| dev-003 personnel.total present | no, yes, yes | yes, yes, yes |
+
+Rule 5/6 are summed over dev-001/002/003 (auto counts, not hand-scored).
+
+Decision: keep v4 (`PROMPT_VERSION = "v4"`). Median R2 hits tie at 2, so the lower
+median rule 5 decides. Runs vary a lot (v4 rule 5 from 1 to 7), so 3 runs are a weak
+signal. R2 still FAIL (median 2/5, need 4).
