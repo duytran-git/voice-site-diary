@@ -15,6 +15,7 @@ and asks follow-up questions when required information is missing.
 ## Rules
 - Never open, print or read data/holdout/test_v0.json. Only eval/run_final.py
   may load it, once, on day 5, when Duy asks.
+- Never invoke eval/run_final.py without --dry-run. Only Duy starts the real run.
 - Every diary line must have a verbatim source_quote, or be marked "unconfirmed".
   Never invent dates, headcounts or hours.
 - Tune prompts on data/dev_v0.json only.

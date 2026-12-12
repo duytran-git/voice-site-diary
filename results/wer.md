@@ -4,6 +4,7 @@
 - Whisper model: whisper-large-v3-turbo (Groq, no prompt / --vocab off)
 - References: dev transcripts via `data/audio_refs.json`
 - Command: `.venv/bin/python eval/wer.py`
+- Optimistic: author reading scripted text; real site audio will be worse.
 
 ## WER
 

@@ -13,3 +13,5 @@ Ideas for later, not implemented yet.
 - Evidence check covers required fields only: optional fields like `work_phase` are never checked (a1 `--ask on` run, 12.12.2026: "Interior partitions" invented for the stair core formwork task)
 - Voice or free-text follow-up answers (now one typed line per field, no parsing)
 - Eval scorer ignores 1-letter grid references: words under 3 letters are not content words, so "Floor 4, grid A-C" vs "fourth floor" scores correct (dev-003 run 2), although the grid is missing
+- Try Whisper prompt / `--vocab` with the site and company names, compared with the WER 4.4% baseline (`results/wer.md`, no prompt)
+- Entity error rate: count the WER errors that hit names, companies and numbers separately from other words
