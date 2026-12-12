@@ -307,6 +307,12 @@ def print_cleared(run_dir, scenarios, mode) -> tuple[int, int]:
     return good, bad
 
 
+def gold_clears(scenarios, mode) -> list:
+    """Values the check would clear in the gold diaries of all dev scenarios (should be none)."""
+    return [(id_, path, value) for id_, s in scenarios.items()
+            for path, value, _ in check_evidence(s["gold_diary"], mode == "equipment")[1]]
+
+
 def print_evidence(version, scenarios):
     runs = sorted(r for r in (VERSIONS / version).glob("run*") if is_complete(r))
     print(f"== Evidence check on saved {version} outputs ({len(runs)} runs, no Groq) ==")
@@ -317,10 +323,16 @@ def print_evidence(version, scenarios):
               f"must_not_ask asked per run {asked}, median {statistics.median(asked)}")
         if mode is None:
             continue
+        wrong = []
         for r in runs:
             print(f"  {r.name} cleared:")
             good, bad = print_cleared(r, scenarios, mode)
+            wrong.append(bad)
             print(f"  {r.name}: {good} correct-cleared, {bad} wrongly-cleared")
+        gold = gold_clears(scenarios, mode)
+        print(f"  wrongly-cleared per run {wrong}; gold clears on {len(scenarios)} dev diaries: {len(gold)}")
+        for id_, path, value in gold:
+            print(f"    gold {id_} {path} = {value!r}")
 
 
 def main():

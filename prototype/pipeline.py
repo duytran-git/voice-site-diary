@@ -4,7 +4,7 @@ Usage: .venv/bin/python prototype/pipeline.py data/audio/a1.mp3
 Writes prototype/out/<name>.json (transcript) and prototype/out/<name>_diary.json,
 prints seconds per step + total, and how many source_quotes are in the transcript.
 The evidence check (prototype/evidence.py) clears values their quote does not support;
---equipment-rule also clears equipment copied from the task's `what`.
+by default it also clears equipment copied from the task's `what` (--base-only: not).
 """
 import argparse
 import json
@@ -21,8 +21,8 @@ from transcribe import OUT_DIR, ROOT, save_json, transcribe
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path, help="path to an audio file, e.g. data/audio/a1.mp3")
-    parser.add_argument("--equipment-rule", action="store_true",
-                        help="also clear equipment_materials copied from the task's `what`")
+    parser.add_argument("--base-only", action="store_true",
+                        help="don't clear equipment_materials copied from the task's `what`")
     return parser.parse_args()
 
 
@@ -75,7 +75,7 @@ def main():
 
     step = time.perf_counter()
     diary = parse_or_exit(raw, OUT_DIR / f"{args.audio.stem}_diary.raw.txt")
-    diary, cleared = check_evidence(diary, equipment_rule=args.equipment_rule)
+    diary, cleared = check_evidence(diary, equipment_rule=not args.base_only)
     save_json(diary, out_path)
     timings["parse+evidence+save"] = time.perf_counter() - step
 

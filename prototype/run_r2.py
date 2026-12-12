@@ -2,7 +2,7 @@
 
 --check-only      reuse saved diaries in prototype/out/r2, no Groq calls
 --show-map        only print the must_not_ask phrase -> paths map
---equipment-rule  evidence check also clears equipment copied from the task's `what`
+--base-only       evidence check without the equipment rule (default: base + equipment)
 --no-evidence     skip the evidence check (prototype/evidence.py)
 """
 import json
@@ -132,7 +132,7 @@ def print_table(rows: list) -> None:
 def evidence_mode() -> str | None:
     if "--no-evidence" in sys.argv:
         return None
-    return "equipment" if "--equipment-rule" in sys.argv else "base"
+    return "base" if "--base-only" in sys.argv else "equipment"
 
 
 def main():

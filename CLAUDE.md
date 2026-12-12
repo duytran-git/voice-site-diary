@@ -59,7 +59,7 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - Python: `.venv/bin/python` (3.14)
 - Install: `.venv/bin/pip install -r requirements.txt`
 - R1 check: `.venv/bin/python prototype/run_r1.py` (`--check-only` skips Groq)
-- R2 check: `.venv/bin/python prototype/run_r2.py` (`--check-only` skips Groq, `--show-map` prints the must_not_ask map, `--equipment-rule` / `--no-evidence` set the evidence check)
+- R2 check: `.venv/bin/python prototype/run_r2.py` (`--check-only` skips Groq, `--show-map` prints the must_not_ask map, `--base-only` / `--no-evidence` set the evidence check (default: base + equipment rule))
 - R2 rule check on gold (no Groq): `.venv/bin/python prototype/r2_gold_check.py`
 - Transcribe (Groq Whisper): `.venv/bin/python prototype/transcribe.py data/audio/a1.mp3` (writes `prototype/out/a1.json`)
 - Pipeline (audio -> diary): `.venv/bin/python prototype/pipeline.py data/audio/a1.mp3` (writes `prototype/out/a1_diary.json`)

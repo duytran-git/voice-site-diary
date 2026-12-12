@@ -3,13 +3,18 @@ not support its value is cleared, so find_missing() asks about it.
 
 One rule per field type, never per scenario. Matching is exact whole words
 (lowercase, no stemming): "cancel" does not support "cancelled".
-  number  digits or spoken words ("6", "six"; negatives also need "minus"/"below"/"-")
-  hours   as number, or "X and a half" forms, or the gap between two clock times
-          in the quote ("from seven to three" = 8, "ten thirty instead of eight" = 2.5)
+  number  digits or spoken words ("6", "six"; negatives also need "minus"/"below"/"-"),
+          in any quote of the diary (a headcount may be said in a task sentence)
+  hours   as number in the field's own quote, or "X and a half" forms, or the gap
+          between two clock times in it ("from seven to three" = 8); 0 also passes
+          when the quote states no stoppage ("didn't stop any work", "no delay")
   date    day, month and year each in the quote; parts in from_metadata are skipped
   text    at least one content word of the value is in the quote; a negated value
           ("none", "no incidents") needs a negation word in the quote
-Optional equipment rule: equipment_materials whose content words are all in the
+  who     like text, but a crew word only needs the same first 4 letters
+          ("Plumbers" ~ "Sub-C Plumbing"); a quote with a pronoun or collective
+          ("they", "our guys") cannot be checked, so the value is kept
+Equipment rule (on by default, config b): equipment_materials whose content words are all in the
 task's `what` is a copy of the task, not evidence, so it is cleared too.
 """
 import copy
@@ -30,6 +35,11 @@ STOP = set("the and with for from was were are had has have did this that them t
            "their there about into onto all also some then but out off its his her who "
            "what which very just".split())
 NEGATIONS = {"no", "none", "nobody", "nothing", "not", "zero", "without", "nil"}
+NO_STOP_NEG = NEGATIONS | {"didn", "wasn", "weren", "never", "nobody"}
+STOP_WORDS = {"stop", "stopped", "stopping", "stoppage", "delay", "delayed", "lost",
+              "impact", "affected", "waited", "waiting", "standstill"}
+CREW_REFS = {"they", "them", "their", "we", "us", "our", "guys", "men", "crew", "team",
+             "lads", "people"}
 CLOCK_CUES = {"from", "at", "to", "until", "till", "of", "since"}
 MINUTES = {"fifteen": 0.25, "thirty": 0.5, "half": 0.5}
 
@@ -155,17 +165,33 @@ def text_said(value: str, words: list[str]) -> bool:
     return bool(content & set(words))
 
 
-def supported(kind: str, value, quote: str, block: dict) -> bool:
+def no_stop_said(words: list[str]) -> bool:
+    """'didn't stop any work', 'no delay', 'nothing was lost'."""
+    return bool(NO_STOP_NEG & set(words)) and bool(STOP_WORDS & set(words))
+
+
+def who_said(value: str, words: list[str]) -> bool:
+    """A crew word matches on its first 4 letters; pronouns/collectives can't be checked."""
+    if CREW_REFS & set(words):
+        return True
+    stems = {w[:4] for w in content_words(value) if not w.isdigit() and len(w) >= 4}
+    return text_said(value, words) or bool(stems & {w[:4] for w in words if len(w) >= 4})
+
+
+def supported(kind: str, value, quote: str, block: dict, all_quotes: str = "") -> bool:
     words = tokens(quote)
     if kind == "text":
         return text_said(value, words)
+    if kind == "who":
+        return who_said(value, words)
     if kind == "date":
         return date_said(value, words, block.get("from_metadata"))
     if not isinstance(value, (int, float)):
         return False
     if kind == "hours":
-        return number_said(value, words, quote, hours=True) or clock_gap_said(value, words)
-    return number_said(value, words, quote)
+        return (number_said(value, words, quote, hours=True) or clock_gap_said(value, words)
+                or (value == 0 and no_stop_said(words)))
+    return number_said(value, tokens(all_quotes), all_quotes)
 
 
 # ---------- which fields ----------
@@ -189,7 +215,7 @@ def field_checks(diary: dict) -> list:
     checks += personnel_checks(diary.get("personnel") or {})
     for i, task in enumerate(diary.get("work_performed") or []):
         checks += [(f"work_performed[{i}].{k}", task, k, kind, task)
-                   for k, kind in (("what", "text"), ("who", "text"),
+                   for k, kind in (("what", "text"), ("who", "who"),
                                    ("equipment_materials", "text"), ("duration_hours", "hours"))]
     for i, delay in enumerate(diary.get("deviations_delays") or []):
         checks += [(f"deviations_delays[{i}].{k}", delay, k, kind, delay)
@@ -215,7 +241,7 @@ def personnel_checks(people: dict) -> list:
 # ---------- apply ----------
 
 def clear(container: dict, key: str, kind: str) -> None:
-    container[key] = "" if kind in ("text", "date") else None
+    container[key] = "" if kind in ("text", "who", "date") else None
 
 
 def copies_what(task: dict) -> bool:
@@ -224,13 +250,21 @@ def copies_what(task: dict) -> bool:
     return bool(equip) and equip <= content_words(task.get("what") or "")
 
 
-def check_evidence(diary: dict, equipment_rule: bool = False) -> tuple[dict, list]:
+def all_quotes(diary: dict) -> str:
+    """Every quote in the diary, joined: evidence for numbers can be anywhere."""
+    blocks = [v for v in diary.values() if isinstance(v, dict)]
+    blocks += [i for v in diary.values() if isinstance(v, list) for i in v if isinstance(i, dict)]
+    return " | ".join(q for q in map(quote_of, blocks) if q)
+
+
+def check_evidence(diary: dict, equipment_rule: bool = True) -> tuple[dict, list]:
     """Return (a copy of diary with unsupported values cleared, [(path, old value, reason)])."""
     diary = copy.deepcopy(diary)
+    everywhere = all_quotes(diary)
     cleared = []
     for path, container, key, kind, block in field_checks(diary):
         value = container.get(key)
-        if not is_empty(value) and not supported(kind, value, quote_of(block), block):
+        if not is_empty(value) and not supported(kind, value, quote_of(block), block, everywhere):
             cleared.append((path, value, "not in quote"))
             clear(container, key, kind)
     if equipment_rule:

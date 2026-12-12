@@ -151,3 +151,36 @@ has a value there.
   scores without the check, so the v3/v4 table above stays reproducible.
 
 Decision on which config to keep: Duy's.
+
+### Update: config b) is the default; base rule fixed to clear nothing in gold
+
+Decided by Duy: keep b) (base + equipment rule) as default (`--base-only` turns the
+equipment rule off in `run_r2.py` and `pipeline.py`). Base rule changes, still per
+field type:
+
+- who: a quote with a pronoun or collective ("they", "our guys", "men", "crew")
+  cannot be checked, so the value is kept. A crew word matches on its first 4
+  letters ("Plumbers" ~ "Sub-C Plumbing", "roofers" ~ "Sub-G Roofing"). This prefix
+  match is for `who` only; every other text field stays exact-word, so the dev-008
+  cause still fails ("cancel" vs "cancelled") and is still asked.
+- number (temperature, total, subcontractor workers): evidence may come from any
+  quote in the diary (dev-008 "four men" sits in the task quote, not the personnel quote).
+  Hours still need their own quote, so one task's hours can't support another's.
+- impact_hours = 0: passes when the quote has a negation and a stoppage word
+  ("it didn't stop any work", "no delay").
+
+Re-scored on the 3 saved v4 runs (`compare_runs.py --evidence v4`, no Groq):
+
+| Config b) | Run 1 | Run 2 | Run 3 | Median | Target |
+|---|---|---|---|---|---|
+| R2 hits | 3 | 4 | 5 | **4** | >= 4 |
+| must_not_ask asked | 0 | 0 | 0 | 0 | 0 |
+| Correct-cleared | 6 | 5 | 5 | | |
+| Wrongly-cleared | 0 | 0 | 0 | 0 | 0 |
+| Gold clears (10 dev gold diaries) | | | | 0 | 0 |
+
+Base rule alone (a): hits 2, 3, 4 (median 3), 0 wrongly-cleared, 0 gold clears.
+Remaining R2 fails: dev-002 temperature (3-question cap, run 1; roadmap) and dev-008
+delay not extracted (run 1). Run 2's dev-002 now passes with b).
+Trade-off: the who rule now keeps any value whose quote has "they"/"our"/"guys", so a
+wrong crew in such a sentence is not caught.
