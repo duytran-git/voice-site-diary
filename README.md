@@ -1,156 +1,156 @@
 # voice-site-diary
 
 Turns a spoken construction site diary into a structured daily diary, and asks follow-up
-questions when required information is missing.
+questions only about what the speaker didn't actually say.
 
-*Portfolio prototype. Simulated data only.*
+**The agent pattern:** an LLM extracts the diary → deterministic code checks every value
+against its verbatim quote and clears what the quote doesn't prove → the agent asks at most
+3 questions about what's missing → answers are stored with their own quote.
 
-**Results at a glance** (dev set, 10 scenarios × 3 runs; test set: {{TODO}})
+*Portfolio prototype. Simulated data only. English only.*
 
-- Completeness (required fields correct): 76.6% without follow-up questions → 89.5% with them
-- Invented values (gold empty, extraction filled): 1.0% of filled values; fabricated personnel counts: 0.0%
+**Results at a glance** (dev set: 10 simulated scenarios × 3 runs, gold written by the author)
+
+- Required fields correct: 76.6% without follow-up questions → 89.5% with them
+- Invented values (gold empty, filled): 1.0% of filled values; guessed personnel counts: 0.0%
 - Speech recognition WER: 4.4% (optimistic: author reading scripted text)
+- Test set (20 unseen scenarios): **TBD**, see [Test set](#test-set-holdout)
 
 ## Problem
 
-A site manager has to keep a daily diary covering weather, crews and headcounts, work done
-and for how long, delays, safety and deliveries. Typed at the end of a long day, entries
-come out short and vague. "Concrete work" says nothing about where, who, how many hours,
-or why it stopped, so it's worthless in a dispute over delays or extra costs, which is
-exactly when the diary matters. Speaking the diary is fast, but a transcript isn't a diary:
-it's unstructured, and it often lacks a headcount, the hours, or the safety status. This
-project turns 1–5 minutes of speech into a diary that follows a fixed schema. Every value
-carries the exact quote it came from, and the agent asks at most 3 questions about what's
-missing. It is designed not to guess; invented values are measured (1.0% of filled values on dev).
+A site manager's daily diary (weather, crews, work and hours, delays, safety, deliveries) is
+typed at the end of a long day and comes out vague: "concrete work" says nothing about where,
+who, how long or why it stopped, so it's worthless in a delay or cost dispute, exactly when it
+matters. Speaking is fast, but a transcript often lacks a headcount, hours or safety status,
+and a diary that guesses those is worse than one that leaves them blank.
 
-## Demo
+## 30-second demo (dev-010, saved run-1 extraction, steps 2–3 rerun offline)
 
-```bash
-pip install -r requirements.txt
-echo "GROQ_API_KEY=..." > .env      # free Groq API key
-python app.py                        # http://127.0.0.1:7860, local only
-```
+> "...two of us supervisors, three own workers, six from Sub-E Power, and **a couple of guys
+> from Sub-F Cooling**. [...] Sub-F Cooling, the killed water guys, pressure tested the roof pipes."
 
-1. Upload an English audio file, or paste a transcript.
-2. Answer up to 3 follow-up questions (a blank answer skips the field).
-3. See the diary: each line with its source quote, or marked **unconfirmed**, plus the JSON.
-
-{{SCREENSHOT}}
-
-Each diary uses 1 Whisper call (audio only) and 1 extraction call (about 5.4k tokens).
-Command-line version: `python prototype/pipeline.py data/audio/a1.mp3 --ask on`.
+1. **Extraction** (LLM) fills the Sub-F Cooling headcount with **2**, quoting that sentence.
+2. **Evidence check** (code) clears it: the quote says "a couple", not a number.
+3. **Questions** (templates), in priority order:
+   - *How many workers from Sub-F Cooling were on site?*
+   - *About 'pressure tested the roof pipes': what equipment or materials were used, and how many hours it took?*
+   - *What was the weather today: the temperature?* A known miss: "Minus twenty" was said,
+     but the extraction dropped it.
+4. **Merge:** the answer "Two." is stored as `followup_quote`. Each diary line shows its quote,
+   or is marked **unconfirmed**.
 
 ## How it works
 
 ```
-audio ──► Whisper (Groq, whisper-large-v3-turbo) ──► transcript ◄── or pasted text
+audio ──► [LLM] Whisper (whisper-large-v3-turbo) ──► transcript ◄── or pasted text
                                                         │
-                    LLM extraction (gpt-oss-120b, strict JSON schema, prompt v4)
+          [LLM] extraction (gpt-oss-120b, strict JSON schema, prompt v4)
                                                         │
-                    evidence check: clear values their source_quote doesn't support
+          [code] evidence check: clear values their source_quote doesn't support
                                                         │
-                    completeness check (required fields in data/diary_schema_v0.json)
+          [code] completeness check (required fields in data/diary_schema_v0.json)
                                                         │
-                    ≤ 3 follow-up questions, 1 round ──► answers stored as followup_quote
+          [code] ≤ 3 template questions, 1 round ──► answers stored as followup_quote
                                                         │
                                              diary JSON + Markdown
 ```
 
-- Every value has a word-for-word `source_quote` from the transcript, or a
-  `followup_quote` from an answer, or it is shown as unconfirmed.
-- Questions come from fixed templates, ranked safety → personnel → delays → work → weather.
-- The evidence check runs once, before the questions; answers are not re-checked.
-- One file per step in `prototype/`: `transcribe.py`, `extract.py`, `evidence.py`,
-  `missing.py`, `followup.py`, `answers.py`, `render.py`.
+Two model calls per diary on Groq's free tier (Whisper only for audio; extraction about 5.4k
+tokens). Everything after extraction is deterministic and unit-tested without API calls, one
+file per step in `prototype/`.
 
-## Key decisions
+**Evidence tracing.** Every value carries a verbatim `source_quote` from the transcript or a
+`followup_quote` from an answer. `prototype/evidence.py` checks each filled *required* field
+against its quote, whole words only, one rule per field type (never per scenario): numbers as
+digits or spoken words; hours stated or derived from two clock times; dates with day, month and
+year; text and `who` sharing a content word with the quote. "A couple", "a few", "several" never
+count as a number, and "the supplier" is not a supplier name. A value that fails is cleared, so
+the agent asks instead of keeping a guess; anything still empty after the questions is shown as
+**unconfirmed**. Questions are fixed templates (safety → personnel → delays → work → weather).
 
-- **Template questions, not LLM-worded ones.** Rejected: having the LLM write the
-  questions. Why: templates are deterministic, can be tested without API calls, cost no
-  tokens, and can't add facts that aren't in the diary. LLM wording is on the roadmap.
-- **Evidence check in code, before the questions.** Rejected: more extraction prompt rules
-  (prompt v3 → v4 still asked the right questions in only 2/5 scenarios). Why: a value whose
-  quote doesn't support it is cleared, so the agent asks about it instead of keeping a
-  guess. Result: all the right questions, and none of the forbidden ones, in a median of
-  5 of the 7 dev scenarios that need questions (range 3–5 over 3 runs; small sample;
-  `results/dev_scoreboard.md`).
-- **Holdout used exactly once, on a tagged commit.** Rejected: checking the test set while
-  tuning. Why: prompts and rules were tuned on the 10 dev scenarios only, so a single run
-  on unseen scenarios from a frozen `final-v0` commit is the honest number.
+**Key decisions** (full log with rejected alternatives: [docs/decisions.md](docs/decisions.md))
+
+- Evidence check in code, not more prompt rules: prompt v3 → v4 still asked the right questions
+  in only 2/5 scenarios. With the check, all the right questions and no forbidden ones in a
+  median of 5 of the 7 dev scenarios that need questions (range 3–5).
+- Template questions, not LLM-worded: deterministic, testable offline, no tokens, no new facts.
 
 ## Evaluation
 
-**Data.** 10 simulated dev scenarios with hand-written gold diaries (complete, missing
-information, noisy speech), and a holdout set of 20 scenarios, used once at the end.
+**Data.** 10 dev scenarios (complete, missing information, noisy speech) with gold diaries,
+expected follow-ups and must-not-ask lists, all simulated by the author. Prompts and rules were
+tuned on dev only; a holdout set of 20 scenarios is kept apart and used once.
 
-**Dev scoreboard.** 3 runs of prompt v4; mean, with min–max over the runs for the current
-scoreboard. Both columns score the same 30 saved replies (no new LLM calls):
-[results/dev_scoreboard.md](results/dev_scoreboard.md) is current,
-[results/dev_scoreboard_7116d6e.md](results/dev_scoreboard_7116d6e.md) is the first one.
+**Metrics** (per field, summed over 10 scenarios; mean and min–max over 3 runs)
 
-| Metric (without / with questions) | First (7116d6e) | Current |
+- *Completeness:* required fields matching gold; free text matches with ≥ 50% of gold's content words.
+- *Fabricated:* quote not verbatim in the transcript or an answer, or a guess (a value gold
+  only has from a follow-up answer, filled without one). *Invented:* gold empty, value filled.
+- *With questions* uses simulated answers from gold: it measures which questions are asked and
+  how answers merge, not how well real answers are understood.
+
+**Dev results** ([results/dev_scoreboard.md](results/dev_scoreboard.md), prompt v4)
+
+| Metric | Without questions | With questions |
 |---|---|---|
-| Completeness (required fields correct) | 77.0% / 89.7% | **76.6%** (74.7–78.1) / **89.5%** (87.1–91.0) |
-| Fabrication rate (all filled values) | 0.0% / 0.0% | 0.2% (0.0–0.4) / 0.2% (0.0–0.3) |
-| Fabrication: personnel counts | 0.0% / 0.0% | 0.0% / 0.0% |
-| Invented values (gold empty, filled) | 1.4% / 1.3% | 1.0% (0.3–2.4) / 1.0% (0.3–2.2) |
-| Field F1 | 81.6% / 85.9% | 81.3% (80.1–82.3) / 85.9% (84.5–86.8) |
-| Needed questions (% of asked) | — / 90.2% | — / 90.7% (83.3–94.4) |
-| Questions per diary | — / 1.70 | — / 1.80 |
+| Completeness | **76.6%** (74.7–78.1) | **89.5%** (87.1–91.0) |
+| Fabrication rate (all filled values) | 0.2% (0.0–0.4) | 0.2% (0.0–0.3) |
+| Fabrication: personnel counts | 0.0% | 0.0% |
+| Invented values | 1.0% (0.3–2.4) | 1.0% (0.3–2.2) |
+| Field F1 | 81.3% (80.1–82.3) | 85.9% (84.5–86.8) |
+| Needed questions (% of asked) | — | 90.7% (83.3–94.4) |
+| Questions per diary | — | 1.80 |
 
-**The metric definition changed between the two columns, so they are not directly
-comparable.** The first scorer judged fabrication per block: if a block's quote was in the
-transcript, every value in it counted as supported. The current scorer adds a guess rule: a
-value that gold only has from a follow-up answer, and that no answer filled, is a guess.
-A guess is never correct and counts as fabricated (numbers, and `who` values with an unsaid
-number).
+> **What the eval caught.** A scorer fix (the guess rule) exposed 5.4% guessed personnel counts
+> ("a couple of guys" read as 2 in all 3 runs of dev-010). The vague-quantity rule in the
+> evidence check brought it back to 0.0%. Details: [docs/decisions.md](docs/decisions.md).
 
-The scorer fix exposed 5.4% personnel-count guesses (ask off): in dev-010, all 3 runs read
-"a couple of guys from Sub-F Cooling" as 2 workers. The old scorer had counted that as
-correct and not fabricated. The new vague-quantity rule in the evidence check brought it to
-0%: the headcount is cleared, so the agent asks for it. The remaining 0.2% is the same guess
-copied into a task's `who` ("Sub-F Cooling (2 men)"), which is on the roadmap.
+**Speech recognition** ([results/wer.md](results/wer.md)): WER **4.4%** over 749 reference
+words (5 clips, 1.0–7.8%). Optimistic: author reading scripted text. Most errors are names.
 
-| Personnel-count fabrication, ask off | |
-|---|---|
-| First scorer | 0.0% (the guess scored as correct) |
-| Guess rule, old evidence check | 5.4% |
-| Guess rule + vague-quantity rule (current) | 0.0% |
+### Test set (holdout)
 
-"With questions" uses simulated answers taken from the gold diary. It measures which
-questions are asked and how answers are merged, not how well real answers are understood.
+> **TBD: not run yet.** One run on the frozen commit `final-v0`: 20 unseen scenarios, same
+> metrics and scorer as dev. Results will go in `results/test_scoreboard.md`.
 
-**Speech recognition** ([results/wer.md](results/wer.md)). Word error rate is **4.4%** over
-749 reference words (5 clips, 1.0%–7.8%). **Optimistic: author reading scripted text; real
-site audio will be worse.** Most errors are site and company names (Koivurinne →
-"Kuyvurin", Sub-A Precast → "Subaprakast").
+## Limitations
 
-**Test set (holdout).** {{TODO: final test run, 1 run on the frozen commit `final-v0`}}
-([results/test_scoreboard.md](results/test_scoreboard.md))
+- The evidence check covers required fields only; optional ones such as `work_phase` are never checked.
+- Small, self-made eval: n = 10 dev scenarios, with gold diaries and answers written by the author.
+- `who` copies guessed numbers: "Sub-F Cooling (2 men)" survives after the headcount is cleared.
+- No Finnish: English speech and diaries only.
+- No retry when the extraction's JSON fails to parse.
 
-## Limits
+More in [docs/roadmap.md](docs/roadmap.md).
 
-- English only, simulated scenarios, one speaker reading a script.
-- Misheard names are not mapped to the site's subcontractor list.
-- Follow-up answers are one typed line per field; voice and free-text answers are not parsed.
-- The 3-question cap can drop weather when tasks need all 3 questions.
-- Groq free tier: 200k tokens per day for the extraction model (about 37 diaries), refilled
-  gradually over 24 h.
-- No login, deploy, mobile app or PDF export.
+## How to run
 
-## Roadmap
+Needs Python 3.14 and a free [Groq](https://console.groq.com) API key.
 
-See [docs/roadmap.md](docs/roadmap.md). Next up: a Whisper prompt with site and company
-names (against the 4.4% baseline), an error rate for names and numbers only, and a pure
-answer-merge step so the UI doesn't fake terminal input.
+```bash
+python3.14 -m venv .venv && .venv/bin/pip install -r requirements.txt
+echo "GROQ_API_KEY=..." > .env
+.venv/bin/python app.py                       # demo page, http://127.0.0.1:7860, local only
+.venv/bin/python prototype/pipeline.py clip.mp3 --ask on   # command line, audio input
+.venv/bin/python -m unittest discover -s prototype -p "test_*.py"   # tests, no API calls
+.venv/bin/python eval/eval.py --runs 3        # dev scoreboard (Groq)
+```
+
+Demo page: paste a transcript (e.g. from `data/dev_v0.json`) or upload your own English audio
+(none in the repo), answer up to 3 questions, get the diary with quotes plus JSON.
+
+## Built with
+
+Claude Code wrote the code. I owned the design, the simulated data, the gold answers, the
+eval rules and the review of results.
 
 ## Repo layout
 
 | Path | Contents |
 |---|---|
-| `app.py` | Local Gradio demo page |
-| `prototype/` | Pipeline: transcribe, extract, evidence check, questions, merge, render |
+| `app.py` | Local Gradio demo page (`test_app.py`: its tests) |
+| `prototype/` | Pipeline steps and their unit tests |
 | `eval/` | Dev scoreboard, WER, final test run (`run_final.py`) |
 | `data/` | Diary schema, dev scenarios, audio-to-reference map (holdout kept apart) |
-| `results/` | Scoreboards, WER, token budget |
-| `docs/` | Decisions log and roadmap |
+| `results/`, `docs/` | Scoreboards, WER, token budget; decision log, roadmap |
+| `CLAUDE.md` | Rules for the coding agent (scope, holdout lock) |
