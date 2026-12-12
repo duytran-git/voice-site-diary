@@ -11,7 +11,7 @@ against its verbatim quote and clears what the quote doesn't prove → the agent
 
 **Results at a glance** (dev set: 10 simulated scenarios × 3 runs, gold written by the author)
 
-- Completeness (gold's required values extracted correctly): 76.6% without follow-up questions → 89.5% with them
+- Completeness (gold's required values extracted correctly): 76.0% without follow-up questions → 89.5% with them
 - Invented values (gold empty, filled): 1.0% of filled values; guessed personnel counts: 0.0%
 - Speech recognition WER: 4.4% (optimistic: author reading scripted text)
 - Test set (20 unseen scenarios): **TBD**, see [Test set](#test-set-holdout)
@@ -31,7 +31,7 @@ and a diary that guesses those is worse than one that leaves them blank.
 > ("killed": ASR error for 'chilled', deliberate in the scenario)
 
 1. **Extraction** (LLM) fills the Sub-F Cooling headcount with **2**, quoting that sentence.
-2. **Evidence check** (code) clears it: the quote says "a couple", not a number.
+2. **Evidence check** (code) clears it ("a couple" is not a number) and the total of 13 built on it.
 3. **Questions** (templates), in priority order:
    - *How many workers from Sub-F Cooling were on site?*
    - *About 'pressure tested the roof pipes': what equipment or materials were used, and how many hours it took?*
@@ -94,24 +94,24 @@ tuned on dev only; a holdout set of 20 scenarios is kept apart and used once.
 
 | Metric | Without questions | With questions |
 |---|---|---|
-| Completeness | **76.6%** (74.7–78.1) | **89.5%** (87.1–91.0) |
+| Completeness | **76.0%** (74.2–77.5) | **89.5%** (87.1–91.0) |
 | Fabrication rate (all filled values) | 0.2% (0.0–0.4) | 0.2% (0.0–0.3) |
 | Fabrication: personnel counts | 0.0% | 0.0% |
 | Invented values | 1.0% (0.3–2.4) | 1.0% (0.3–2.2) |
-| Field F1 | 81.3% (80.1–82.3) | 85.9% (84.5–86.8) |
+| Field F1 | 81.2% (79.9–82.2) | 85.9% (84.5–86.8) |
 | Needed questions (% of asked) | — | 90.7% (83.3–94.4) |
 | Questions per diary | — | 1.80 |
 
 > **What the eval caught.** A scorer fix (the guess rule) exposed 5.4% guessed personnel counts
-> ("a couple of guys" read as 2 in all 3 runs of dev-010). The vague-quantity rule in the
-> evidence check brought it back to 0.0%. Details: [docs/decisions.md](docs/decisions.md).
+> ("a couple of guys" read as 2 in all 3 runs of dev-010); the vague-quantity rule brought it to
+> 0.0%. Then the computed total (13) built on that 2: now cleared too, and a kept one scores as a
+> guess. Details: [docs/decisions.md](docs/decisions.md).
 
-**Speech recognition** ([results/wer.md](results/wer.md)): WER **4.4%** over 749 reference
-words (5 clips, 1.0–7.8%). Optimistic: author reading scripted text. Most errors are names.
+**Speech recognition** ([results/wer.md](results/wer.md)): WER **4.4%**, 749 words, 5 clips, scripted reading.
 
 ### Test set (holdout)
 
-> **TBD: not run yet.** One run on the frozen commit `final-v0`: 20 unseen scenarios, same
+> **TBD: not run yet.** One run on the frozen commit `final-v1`: 20 unseen scenarios, same
 > metrics and scorer as dev. Results will go in `results/test_scoreboard.md`.
 
 ## Limitations
