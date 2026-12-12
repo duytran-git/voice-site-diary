@@ -63,6 +63,7 @@ Claude does not run `eval/run_final.py` without `--dry-run`.
 | `data/diary_schema_v0.json` | Diary fields, provenance and extraction rules |
 | `data/dev_v0.json` | Dev split: transcripts with gold diaries |
 | `data/holdout/` | Holdout set, off limits (see above) |
+| `app.py`, `test_app.py` | Local Gradio demo page (reuses `prototype/`) |
 | `prototype/` | Pipeline prototype (extract, evidence check, follow-up questions) |
 | `eval/` | Dev scoreboard (`eval/eval.py`) |
 | `results/` | `dev_scoreboard.md` (tracked), `free_text_spotcheck.md` |
@@ -96,6 +97,7 @@ Claude does not run `eval/run_final.py` without `--dry-run`.
 - Eval dry run (no Groq, no data read): `.venv/bin/python eval/eval.py --dry-run [--set test]` checks paths and flags only
 - Final test run: see "Final test run" above (`eval/run_final.py`, Duy starts it)
 - WER (no Groq): `.venv/bin/python eval/wer.py` (Whisper transcripts in `prototype/out/a1-a5.json` vs dev transcripts mapped in `data/audio_refs.json`; writes `results/wer.md`)
+- Demo page (Groq per diary: Whisper for audio + 1 extraction): `.venv/bin/python app.py` (http://127.0.0.1:7860, local only); tests (no Groq): `.venv/bin/python -m unittest test_app`
 - Eval tests (no Groq): `.venv/bin/python -m unittest discover -s eval -p "test_*.py"`
 
 ## Day report template
