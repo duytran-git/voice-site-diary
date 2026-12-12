@@ -2,7 +2,7 @@
 
 Usage: .venv/bin/python prototype/transcribe.py data/audio/a1.mp3
 Writes prototype/out/<audio name>.json and prints the seconds taken.
-With --no-vocab, skips the SITE_VOCAB prompt and writes <audio name>_novocab.json.
+With --vocab, passes SITE_VOCAB as prompt and writes <audio name>_vocab.json.
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ from groq import Groq
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "prototype" / "out"
 MODEL = "whisper-large-v3-turbo"  # fallback if accuracy is poor: "whisper-large-v3"
-# Fixed list of site names and trade terms, passed as Whisper's prompt (see docs/decisions.md).
+# Fixed list of site names and trade terms, passed as Whisper's prompt only with --vocab (off by default, see docs/decisions.md).
 SITE_VOCAB = (
     "Koivurinne, Sub-A Precast, Sub-B Electric, "
     "Sub-C Plumbing, hollow-core slabs, formwork, toolbox talk"
@@ -26,7 +26,7 @@ SITE_VOCAB = (
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path, help="path to an audio file, e.g. data/audio/a1.mp3")
-    parser.add_argument("--no-vocab", action="store_true", help="don't pass SITE_VOCAB as prompt")
+    parser.add_argument("--vocab", action="store_true", help="pass SITE_VOCAB as Whisper prompt")
     return parser.parse_args()
 
 
@@ -64,8 +64,8 @@ def print_segments(segments):
 
 def main():
     args = parse_args()
-    prompt = None if args.no_vocab else SITE_VOCAB
-    suffix = "_novocab" if args.no_vocab else ""
+    prompt = SITE_VOCAB if args.vocab else None
+    suffix = "_vocab" if args.vocab else ""
     out_path = OUT_DIR / f"{args.audio.stem}{suffix}.json"  # .stem is the file name without ".mp3"
 
     started = time.perf_counter()

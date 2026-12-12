@@ -27,7 +27,7 @@ Run 2 result: dev-001 31/3/1/0, dev-002 28/3/1/2, dev-003 42/8/0/1.
 ## Whisper vocab prompt (SITE_VOCAB)
 
 `prototype/transcribe.py` passes a fixed list of site names and trade terms as
-Whisper's `prompt` (`SITE_VOCAB`). It is on by default; `--no-vocab` turns it off.
+Whisper's `prompt` (`SITE_VOCAB`) when run with `--vocab`.
 The list is fixed (no per-scenario terms) and was measured once, on a1 (Duy reading
 dev-001), with whisper-large-v3-turbo:
 
@@ -42,3 +42,5 @@ Result: fixed 1 of 4 errors. Side effect: the prompt leaked into the text
 ("from the precast factory" became "from the Koivurinne, Sub-A Precast factory").
 Punctuation held to the end with vocab, while without it the last 3 segments had none.
 One run each, so treat this as a single measurement, not a stable result.
+
+Vocab off by default: it inserted words not in the audio.
