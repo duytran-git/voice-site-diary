@@ -10,3 +10,5 @@ Ideas for later, not implemented yet.
 - Map misheard names (e.g. "Subaprakast") to the site's subcontractor list after extraction; keep source_quote as heard
 - 3-question cap drops weather (lowest priority) when tasks take all 3 slots: dev-002 temperature missed in v4 runs 1 and 2
 - Evidence check: resolve "they"/"our guys" to the crew they refer to, so `who` can be checked instead of kept
+- Evidence check covers required fields only: optional fields like `work_phase` are never checked (a1 `--ask on` run, 12.12.2026: "Interior partitions" invented for the stair core formwork task)
+- Voice or free-text follow-up answers (now one typed line per field, no parsing)
