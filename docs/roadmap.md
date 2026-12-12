@@ -12,3 +12,4 @@ Ideas for later, not implemented yet.
 - Evidence check: resolve "they"/"our guys" to the crew they refer to, so `who` can be checked instead of kept
 - Evidence check covers required fields only: optional fields like `work_phase` are never checked (a1 `--ask on` run, 12.12.2026: "Interior partitions" invented for the stair core formwork task)
 - Voice or free-text follow-up answers (now one typed line per field, no parsing)
+- Eval scorer ignores 1-letter grid references: words under 3 letters are not content words, so "Floor 4, grid A-C" vs "fourth floor" scores correct (dev-003 run 2), although the grid is missing
