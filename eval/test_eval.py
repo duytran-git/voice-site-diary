@@ -16,6 +16,16 @@ class MatchTest(unittest.TestCase):
     def test_number_words_become_digits(self):
         self.assertEqual(tokens("twenty one guys, eleven m3"), ["21", "guys", "11", "m", "3"])
 
+    def test_ordinals_become_digits(self):
+        self.assertEqual(tokens("first second tenth"), ["1", "2", "10"])
+        self.assertEqual(tokens("1st 2nd 3rd 4th 10th"), ["1", "2", "3", "4", "10"])
+        self.assertEqual(tokens("third floor"), tokens("Floor 3")[::-1])
+
+    def test_ordinal_location_matches_but_partial_still_wrong(self):
+        self.assertTrue(is_correct("work_performed[0].location", "Floor 4", "fourth floor"))
+        # spot-check row 15 (Duy agreed 'wrong'): grid 1-6 missing, recall 2/5 < 0.5
+        self.assertFalse(is_correct("work_performed[0].location", "Floor 4, grid 1-6", "fourth floor"))
+
     def test_numbers_exact_no_tolerance(self):
         self.assertTrue(is_correct("work_performed[0].duration_hours", 5.5, "5.5"))
         self.assertFalse(is_correct("work_performed[0].duration_hours", 8, 7))

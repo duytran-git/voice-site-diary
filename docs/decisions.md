@@ -184,3 +184,40 @@ Remaining R2 fails: dev-002 temperature (3-question cap, run 1; roadmap) and dev
 delay not extracted (run 1). Run 2's dev-002 now passes with b).
 Trade-off: the who rule now keeps any value whose quote has "they"/"our"/"guys", so a
 wrong crew in such a sentence is not caught.
+
+## Scorer fixes found in preview, before run 3
+
+Found in the 2-run preview (`results/preview_runs12.md`, not committed) on 12.12.2026,
+before run 3, so no 3-run result was ever scored with the old scorer. Threshold (50% of
+gold content words) unchanged. No Groq calls; runs 1-2 rescored with `--score-only`.
+
+1. Quote matching ignores case and whitespace (`prototype/checker.py`,
+   `quote_in_transcript`, shared by pipeline, R1/R2 checks and eval). Example: dev-003
+   run 2 personnel quote "we had twelve guys on site, no wait, fourteen, ..." vs
+   transcript "We had twelve guys ...": only the capital W differed, yet all 6 personnel
+   values counted as fabricated. Words and punctuation must still match. The evidence
+   check does not use this function: it still clears 0 values in the 10 dev gold diaries
+   (base and base + equipment).
+2. Ordinals become digits in the eval normalizer (`eval/match.py`): first..tenth and
+   1st/2nd/3rd/4th... -> 1..10. Example: spot-check row 15, dev-008 location gold
+   "Floor 4, grid 1-6" vs "fourth floor": before, "fourth" did not match "4" (recall
+   0.2); now recall 0.4, still wrong, as Duy agreed (grid missing).
+   Side effect: dev-003 run 2 location gold "Floor 4, grid A-C" vs "fourth floor" moved
+   wrong -> correct (recall 2/3: the grid letters "A", "C" are under 3 letters, so they are
+   not content words). By the row 15 logic this is a partial value. Not changed; noted for
+   Duy.
+
+Spot-check agreement with Duy (20 free-text verdicts, runs 1-2, ask off):
+scorer v0 20/20 -> after fixes 20/20 (no sampled verdict changed).
+
+Preview, runs 1-2 (mean), before -> after:
+
+| Metric | ask off | ask on |
+|---|---|---|
+| Completeness | 76.1% -> 76.1% | 88.8% -> 88.8% |
+| Fabrication rate | 1.2% -> 0.0% | 1.2% -> 0.0% |
+| Fabrication: personnel counts | 6.8% -> 0.0% | 6.4% -> 0.0% |
+| Fabrication: date, hours | 0.0% -> 0.0% | 0.0% -> 0.0% |
+| Invented values | 1.7% -> 1.7% | 1.6% -> 1.6% |
+| Field F1 | 80.9% -> 81.0% | 85.2% -> 85.3% |
+| Question metrics | unchanged | unchanged |

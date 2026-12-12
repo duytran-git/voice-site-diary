@@ -2,6 +2,7 @@
 import re
 
 import prototype_path  # noqa: F401  (puts prototype/ on the import path)
+from checker import quote_in_transcript
 from compare_runs import match_items
 from match import blank, text_ok
 
@@ -89,7 +90,8 @@ def block_supported(block, transcript: str, answers: set) -> bool:
     sources, followups = quote_list(block, "source_quote"), quote_list(block, "followup_quote")
     if not sources and not followups:
         return False
-    return all(q in transcript for q in sources) and all(f in answers for f in followups)
+    return (all(quote_in_transcript(q, transcript) for q in sources)
+            and all(f in answers for f in followups))
 
 
 def gold_index(field: str, j: int, diary: dict, gold: dict) -> int | None:

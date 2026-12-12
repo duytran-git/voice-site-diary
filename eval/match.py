@@ -5,7 +5,7 @@
   enum     exact after lowercase + trim (work_phase, phase_status, form, on_time)
   none     safety fields: if either side means "none", both must mean "none"
   who      text rule, and every number in gold must also be in the extraction
-  text     normalized (lowercase, no punctuation, number words -> digits, words compared
+  text     normalized (lowercase, no punctuation, number words and ordinals -> digits, words compared
            by first 4 letters): at least THRESHOLD of gold's content words are found
 """
 import re
@@ -18,7 +18,10 @@ ENUM_KEYS = {"work_phase", "phase_status", "form", "on_time"}
 NONE_KEYS = {"incidents", "near_misses", "toolbox_talk"}
 DATE_PARTS = ("day", "month", "year")
 
-WORD = re.compile(r"\d+(?:\.\d+)?|[a-z]+")
+WORD = re.compile(r"\d+(?:\.\d+)?(?:st|nd|rd|th)?|[a-z]+")
+ORDINAL_DIGITS = re.compile(r"(\d+)(?:st|nd|rd|th)")  # '4th' -> '4'
+ORDINALS = {w: str(i) for i, w in enumerate(
+    "_ first second third fourth fifth sixth seventh eighth ninth tenth".split()) if i}
 ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
         "fourteen fifteen sixteen seventeen eighteen nineteen").split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -51,10 +54,21 @@ def kind_of(path: str) -> str:
     return "who" if last == "who" else "text"
 
 
+def ordinal(word: str) -> str | None:
+    """'fourth' or '4th' -> '4'; None for any other word."""
+    m = ORDINAL_DIGITS.fullmatch(word)
+    return m.group(1) if m else ORDINALS.get(word)
+
+
 def tokens(text) -> list[str]:
-    """Lowercase words and numbers; number words become digits ('twenty one' -> '21')."""
+    """Lowercase words and numbers; number words become digits ('twenty one' -> '21'),
+    and so do ordinals ('fourth', '4th' -> '4')."""
     out, after_tens = [], False
     for word in WORD.findall(str(text).lower()):
+        if digits := ordinal(word):
+            out.append(digits)
+            after_tens = False
+            continue
         n = NUMBERS.get(word)
         if after_tens and n is not None and 0 < n < 10:
             out[-1] = str(int(out[-1]) + n)  # 'twenty' 'one' -> '21'
