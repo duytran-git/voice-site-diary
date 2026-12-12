@@ -1,12 +1,15 @@
 """R2 check: extract 5 dev diaries, find missing fields, ask at most 3 follow-up questions.
 
---check-only  reuse saved diaries in prototype/out/r2, no Groq calls
---show-map    only print the must_not_ask phrase -> paths map
+--check-only      reuse saved diaries in prototype/out/r2, no Groq calls
+--show-map        only print the must_not_ask phrase -> paths map
+--equipment-rule  evidence check also clears equipment copied from the task's `what`
+--no-evidence     skip the evidence check (prototype/evidence.py)
 """
 import json
 import sys
 
 from checker import has_content, parse_diary
+from evidence import check_evidence
 from extract import MODEL, ROOT, extract
 from followup import build_questions, generic, get_value
 from missing import find_missing
@@ -82,9 +85,13 @@ def find_causes(s: dict, diary: dict, missing: list, missed: list, bad: list) ->
     return causes
 
 
-def run_one(s: dict, diary: dict | None) -> dict:
+def run_one(s: dict, diary: dict | None, evidence: str | None = None) -> dict:
+    """evidence: None (off), "base" or "equipment" (base + equipment rule)."""
     if diary is None:
         return {"id": s["id"], "ok": False, "invalid": True}
+    cleared = []
+    if evidence:
+        diary, cleared = check_evidence(diary, equipment_rule=evidence == "equipment")
     warn_counts(s["id"], diary, s["gold_diary"])
     missing = find_missing(diary)
     questions = build_questions(missing, diary)
@@ -93,7 +100,7 @@ def run_one(s: dict, diary: dict | None) -> dict:
     missed = [p for p in s["missing_required"] if p not in targets]
     bad = sorted(t for t in targets if is_forbidden(t, forbidden))
     return {"id": s["id"], "questions": questions, "missed": missed, "bad": bad,
-            "causes": find_causes(s, diary, missing, missed, bad),
+            "causes": find_causes(s, diary, missing, missed, bad), "cleared": cleared,
             "ok": not missed and not bad, "invalid": False}
 
 
@@ -116,8 +123,16 @@ def print_table(rows: list) -> None:
             print(f"  Q{i}: {q['text']}\n      targets: {', '.join(q['targets'])}")
         for cause, path in r["causes"]:
             print(f"  {cause}: {path}")
+        for path, value, reason in r["cleared"]:
+            print(f"  evidence cleared ({reason}): {path} = {value!r}")
     passed = sum(r["ok"] for r in rows)
     print(f"\n{'PASS' if passed >= NEEDED else 'FAIL'}: {passed}/{len(rows)} (need {NEEDED})")
+
+
+def evidence_mode() -> str | None:
+    if "--no-evidence" in sys.argv:
+        return None
+    return "equipment" if "--equipment-rule" in sys.argv else "base"
 
 
 def main():
@@ -133,7 +148,7 @@ def main():
             path.write_text(extract(scenarios[id_]["transcript"]))
         diaries[id_] = parse_diary(path.read_text())
     try:
-        rows = [run_one(scenarios[id_], diaries[id_]) for id_ in IDS]
+        rows = [run_one(scenarios[id_], diaries[id_], evidence_mode()) for id_ in IDS]
     except NotImplementedError:
         print("find_missing() in prototype/missing.py is not written yet.")
         print("Diaries are saved; once it is, run again with --check-only.")

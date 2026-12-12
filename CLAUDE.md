@@ -59,10 +59,11 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - Python: `.venv/bin/python` (3.14)
 - Install: `.venv/bin/pip install -r requirements.txt`
 - R1 check: `.venv/bin/python prototype/run_r1.py` (`--check-only` skips Groq)
-- R2 check: `.venv/bin/python prototype/run_r2.py` (`--check-only` skips Groq, `--show-map` prints the must_not_ask map)
+- R2 check: `.venv/bin/python prototype/run_r2.py` (`--check-only` skips Groq, `--show-map` prints the must_not_ask map, `--equipment-rule` / `--no-evidence` set the evidence check)
 - R2 rule check on gold (no Groq): `.venv/bin/python prototype/r2_gold_check.py`
 - Transcribe (Groq Whisper): `.venv/bin/python prototype/transcribe.py data/audio/a1.mp3` (writes `prototype/out/a1.json`)
 - Pipeline (audio -> diary): `.venv/bin/python prototype/pipeline.py data/audio/a1.mp3` (writes `prototype/out/a1_diary.json`)
 - Compare run 2 vs current extractions (no Groq): `.venv/bin/python prototype/compare_runs.py`
 - Repeat a prompt version on dev (Groq): `.venv/bin/python prototype/repeat_runs.py v4 1 2 3`; summary: `.venv/bin/python prototype/compare_runs.py --versions v3 v4`
+- Evidence check on saved runs (no Groq): `.venv/bin/python prototype/compare_runs.py --evidence v4` (off / base / base + equipment rule)
 - Test, eval: not defined yet. Add each here once it exists.

@@ -98,3 +98,56 @@ Rule 5/6 are summed over dev-001/002/003 (auto counts, not hand-scored).
 Decision: keep v4 (`PROMPT_VERSION = "v4"`). Median R2 hits tie at 2, so the lower
 median rule 5 decides. Runs vary a lot (v4 rule 5 from 1 to 7), so 3 runs are a weak
 signal. R2 still FAIL (median 2/5, need 4).
+
+## Evidence check after extraction (`prototype/evidence.py`)
+
+R2 was median 2/5 on v4. Fixed in code, not in the prompt (decided day 2). After
+extraction, each filled required field is checked against its block's source_quote
+and cleared if not supported, so `find_missing` asks about it. One rule per field
+type, never per scenario:
+
+- number (temperature, stated total, subcontractor workers): digits or spoken words,
+  as whole words; a negative also needs "minus"/"below"/"-". A computed total is skipped.
+- hours (duration, impact): as number, or "X and a half", or the gap between two clock
+  times in the quote ("from seven to three" = 8).
+- date: day, month and year each in the quote; parts in `from_metadata` are skipped.
+- text (site, author, conditions, what, who, equipment, delay description/cause,
+  safety incidents): at least one content word of the value in the quote; "none"-type
+  values need a negation word.
+- equipment rule (separate flag `--equipment-rule`): equipment_materials whose content
+  words are all in the task's `what` is cleared (a copy of the task, not evidence).
+
+Re-scored on the 3 saved v4 runs, no new Groq calls
+(`prototype/compare_runs.py --evidence v4`):
+
+| Config | R2 hits per run | Median | must_not_ask asked per run | Cleared: correct / wrong (runs 1, 2, 3) |
+|---|---|---|---|---|
+| off (before) | 2, 2, 3 | 2 | 0, 0, 0 | - |
+| a) base rule | 2, 3, 4 | 3 | 0, 0, 0 | 1/2, 2/2, 1/3 |
+| b) base + equipment | 3, 4, 5 | **4** | 0, 0, 0 | 6/2, 5/2, 5/3 |
+
+Cleared paths are counted on the 8 saved dev diaries per run (R1 dev-001/002/003,
+R2 dev-002/006/007/008/009) and judged against gold: correct = path in
+`missing_required`, empty in gold, or an extra item gold doesn't have; wrong = gold
+has a value there.
+
+- dev-008 passes only because matching is exact-word, no stemming: "delivery
+  cancelled" has no word in "...we had to cancel it". With stemming it would be
+  kept and dev-008 would fail again.
+- Wrongly cleared, every run: dev-003 `who` of the edge protection task
+  ("carpenters (5)", quote says "they") and the riser pipe task ("Sub-C Plumbing (3)",
+  quote says "Plumbers"). Run 3 also dev-008 Sub-A Precast workers = 4 (said in the
+  task quote, not in the personnel quote). The values are right; the support is in
+  another sentence or another word form. None reached an R2 question, but they would
+  be asked in a real run and the value is lost until answered.
+- Run on the 10 gold diaries, the rules clear 6 gold values: `who` in dev-003 (2),
+  dev-004, dev-006, dev-007 (crew named elsewhere or as "our guys"), and dev-005
+  `impact_hours` = 0 ("no work stopped"). dev-005 is not in R2, but its must_not_ask
+  forbids asking delay impact, so the hours rule would break it if extraction gets 0.
+- Remaining R2 fails with b): dev-002 temperature dropped by the 3-question cap
+  (runs 1, 2; in roadmap, not fixed) and dev-008 delay not extracted at all (run 1).
+- `run_r2.py` and `pipeline.py` apply the base rule by default; `--equipment-rule`
+  adds b), `run_r2.py --no-evidence` turns it off. `compare_runs.py --versions` still
+  scores without the check, so the v3/v4 table above stays reproducible.
+
+Decision on which config to keep: Duy's.

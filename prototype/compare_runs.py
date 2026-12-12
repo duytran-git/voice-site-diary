@@ -2,6 +2,7 @@
 
 Usage: .venv/bin/python prototype/compare_runs.py
        .venv/bin/python prototype/compare_runs.py --versions v3 v4   (repeated runs per prompt version)
+       .venv/bin/python prototype/compare_runs.py --evidence v4      (evidence check off / base / + equipment)
 Before = prototype/out/run2/ (R1) and prototype/out/r2/run2/ (R2).
 After  = prototype/out/ (R1) and prototype/out/r2/ (R2).
 List items are matched to gold by shared words, not by position.
@@ -9,11 +10,14 @@ List items are matched to gold by shared words, not by position.
 import contextlib
 import io
 import json
+import re
 import statistics
 import sys
 
 from checker import NOT_VALUES, check_quotes, parse_diary
+from evidence import check_evidence
 from extract import ROOT
+from followup import get_value
 from run_r2 import IDS as R2_IDS, run_one
 
 R1_IDS = ["dev-001", "dev-002", "dev-003"]
@@ -247,8 +251,83 @@ def print_versions(versions, scenarios):
     print(f"\nWinner: {winner} (median R2 hits, tie broken by lower median rule 5)")
 
 
+EVIDENCE_CONFIGS = {"off": None, "a) base": "base", "b) base + equipment": "equipment"}
+LIST_PATH = re.compile(r"(work_performed|deviations_delays)\[(\d+)\]\.(\w+)")
+
+
+def r2_scores(run_dir, scenarios, mode) -> tuple[int, int]:
+    """(R2 hits, must_not_ask questions asked) for one saved run and evidence mode."""
+    with contextlib.redirect_stdout(io.StringIO()):  # hide run_one's length warnings
+        rows = [run_one(scenarios[i], load(run_dir / "r2", i), mode) for i in R2_IDS]
+    return sum(r["ok"] for r in rows), sum(len(r.get("bad", [])) for r in rows)
+
+
+def gold_path(gold: dict, diary: dict, path: str) -> str | None:
+    """Translate an extracted list position to the matching gold item (None if no match)."""
+    m = LIST_PATH.fullmatch(path)
+    if not m:
+        return path
+    field, index, key = m.group(1), int(m.group(2)), m.group(3)
+    pairs, _ = match_items(gold.get(field) or [], diary.get(field) or [])
+    gold_index = next((g for g, e in pairs.items() if e == index), None)
+    return None if gold_index is None else f"{field}[{gold_index}].{key}"
+
+
+def judge(s: dict, diary: dict, path: str) -> str:
+    """correct = gold has no transcript value there; WRONG = gold has one."""
+    gp = gold_path(s["gold_diary"], diary, path)
+    if gp is None:
+        return "correct (no gold item)"
+    if gp in s["missing_required"]:
+        return f"correct (gold missing_required {gp})"
+    value = get_value(s["gold_diary"], gp)
+    value = value.get("value") if isinstance(value, dict) and "value" in value else value
+    if isinstance(value, dict):  # 'safety': the block itself
+        value = value.get("incidents")
+    return f"correct (gold empty {gp})" if blank(value) else f"WRONG (gold {gp} = {value!r})"
+
+
+def saved_diaries(run_dir) -> list:
+    """(label, scenario id, diary) for the 8 saved dev diaries of one run."""
+    out = [(f"r1/{i}", i, load(run_dir / "r1", i)) for i in R1_IDS]
+    return out + [(f"r2/{i}", i, load(run_dir / "r2", i)) for i in R2_IDS]
+
+
+def print_cleared(run_dir, scenarios, mode) -> tuple[int, int]:
+    """Print cleared paths with a gold verdict; return (correct, wrong) counts."""
+    good = bad = 0
+    for label, id_, diary in saved_diaries(run_dir):
+        if diary is None:
+            print(f"    {label}: invalid JSON")
+            continue
+        for path, value, reason in check_evidence(diary, mode == "equipment")[1]:
+            verdict = judge(scenarios[id_], diary, path)
+            good, bad = good + verdict.startswith("correct"), bad + verdict.startswith("WRONG")
+            print(f"    {label} {path} = {value!r} [{reason}] -> {verdict}")
+    return good, bad
+
+
+def print_evidence(version, scenarios):
+    runs = sorted(r for r in (VERSIONS / version).glob("run*") if is_complete(r))
+    print(f"== Evidence check on saved {version} outputs ({len(runs)} runs, no Groq) ==")
+    for name, mode in EVIDENCE_CONFIGS.items():
+        scores = [r2_scores(r, scenarios, mode) for r in runs]
+        hits, asked = [h for h, _ in scores], [a for _, a in scores]
+        print(f"\n{name}: R2 hits per run {hits}, median {statistics.median(hits)}; "
+              f"must_not_ask asked per run {asked}, median {statistics.median(asked)}")
+        if mode is None:
+            continue
+        for r in runs:
+            print(f"  {r.name} cleared:")
+            good, bad = print_cleared(r, scenarios, mode)
+            print(f"  {r.name}: {good} correct-cleared, {bad} wrongly-cleared")
+
+
 def main():
     scenarios = load_scenarios()
+    if "--evidence" in sys.argv:
+        print_evidence(sys.argv[sys.argv.index("--evidence") + 1], scenarios)
+        return
     if "--versions" in sys.argv:
         print_versions(sys.argv[sys.argv.index("--versions") + 1:], scenarios)
         return

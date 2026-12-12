@@ -1,0 +1,242 @@
+"""Evidence check after extraction: a filled required field whose source_quote does
+not support its value is cleared, so find_missing() asks about it.
+
+One rule per field type, never per scenario. Matching is exact whole words
+(lowercase, no stemming): "cancel" does not support "cancelled".
+  number  digits or spoken words ("6", "six"; negatives also need "minus"/"below"/"-")
+  hours   as number, or "X and a half" forms, or the gap between two clock times
+          in the quote ("from seven to three" = 8, "ten thirty instead of eight" = 2.5)
+  date    day, month and year each in the quote; parts in from_metadata are skipped
+  text    at least one content word of the value is in the quote; a negated value
+          ("none", "no incidents") needs a negation word in the quote
+Optional equipment rule: equipment_materials whose content words are all in the
+task's `what` is a copy of the task, not evidence, so it is cleared too.
+"""
+import copy
+import re
+
+from missing import is_empty
+
+TOKEN = re.compile(r"\d+(?:[.:,]\d+)?|[a-z]+")
+ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+        "fourteen fifteen sixteen seventeen eighteen nineteen").split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+ORDINALS = ("_ first second third fourth fifth sixth seventh eighth ninth tenth eleventh "
+            "twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth "
+            "nineteenth twentieth").split()
+MONTHS = ("_ january february march april may june july august september october "
+          "november december").split()
+STOP = set("the and with for from was were are had has have did this that them they "
+           "their there about into onto all also some then but out off its his her who "
+           "what which very just".split())
+NEGATIONS = {"no", "none", "nobody", "nothing", "not", "zero", "without", "nil"}
+CLOCK_CUES = {"from", "at", "to", "until", "till", "of", "since"}
+MINUTES = {"fifteen": 0.25, "thirty": 0.5, "half": 0.5}
+
+
+# ---------- words ----------
+
+def tokens(text: str) -> list[str]:
+    return TOKEN.findall(str(text).lower())
+
+
+def has_phrase(phrase: str, words: list[str]) -> bool:
+    """True if phrase (e.g. 'twenty one') is in words as whole words."""
+    return f" {' '.join(tokens(phrase))} " in f" {' '.join(words)} "
+
+
+def spoken(n: int) -> str:
+    """0-99 as words: 21 -> 'twenty one'."""
+    if n < 20:
+        return ONES[n]
+    return TENS[n // 10] + ("" if n % 10 == 0 else " " + ONES[n % 10])
+
+
+def ordinal(n: int) -> str:
+    """1-31 as an ordinal: 21 -> 'twenty first'."""
+    if n <= 20:
+        return ORDINALS[n]
+    if n % 10 == 0:
+        return "thirtieth"
+    return f"{TENS[n // 10]} {ORDINALS[n % 10]}"
+
+
+def content_words(text: str) -> set[str]:
+    """Words of 3+ letters (or digits) that are not stopwords."""
+    return {w for w in tokens(text) if (len(w) >= 3 or w.isdigit()) and w not in STOP}
+
+
+# ---------- numbers and hours ----------
+
+def number_forms(value: float, hours: bool = False) -> list[str]:
+    """Ways a number can be said: 5.5 -> '5.5', 'five and a half', ..."""
+    n, frac = int(abs(value)), abs(value) - int(abs(value))
+    if frac == 0:
+        forms = [str(n)] + ([spoken(n)] if n < 100 else [])
+        return forms + (["an hour", "a full hour"] if hours and n == 1 else [])
+    if frac == 0.5 and n < 100:
+        forms = [f"{n}.5", f"{n},5", f"{spoken(n)} and a half", f"{spoken(n)} point five"]
+        if hours and n == 0:
+            forms += ["half an hour", "half hour"]
+        if hours and n == 1:
+            forms += ["an hour and a half"]
+        return forms
+    return [str(abs(value))]
+
+
+def number_said(value: float, words: list[str], raw: str, hours: bool = False) -> bool:
+    if not any(has_phrase(f, words) for f in number_forms(value, hours)):
+        return False
+    if value < 0:  # the minus must be said too
+        return bool({"minus", "below"} & set(words)) or bool(re.search(r"-\s?\d", raw))
+    return True
+
+
+def parse_clock(words: list[str], i: int) -> float | None:
+    """Clock time starting at words[i] ('10:30', 'ten thirty', 'seven'), or None."""
+    w = words[i]
+    if re.fullmatch(r"\d{1,2}:\d{2}", w):
+        h, m = map(int, w.split(":"))
+        return h % 12 + m / 60
+    hour = int(w) if w.isdigit() else (ONES.index(w) if w in ONES else None)
+    if hour is None or not 1 <= hour <= 24:
+        return None
+    after = words[i + 1:i + 3]
+    if after[:1] and after[0] in ("hours", "hour", "men", "guys", "people", "workers"):
+        return None  # 'seven hours' is a duration, not a clock time
+    if after[:1] and after[0] in MINUTES:
+        return hour % 12 + MINUTES[after[0]]
+    if after == ["forty", "five"]:
+        return hour % 12 + 0.75
+    return hour % 12
+
+
+def clock_times(words: list[str]) -> list[float]:
+    """Clock times after a cue word: 'from seven', 'at ten thirty', 'instead of eight'."""
+    times = []
+    for i, w in enumerate(words[:-1]):
+        if w not in CLOCK_CUES:
+            continue
+        j = i + 2 if words[i + 1] in ("about", "around") and i + 2 < len(words) else i + 1
+        t = parse_clock(words, j)
+        if t is not None:
+            times.append(t)
+    return times
+
+
+def clock_gap_said(value: float, words: list[str]) -> bool:
+    """True if two clock times in the quote are `value` hours apart (12-hour clock)."""
+    times = clock_times(words)
+    return any(abs((b - a) % 12 - value) < 0.01
+               for a in times for b in times if a != b)
+
+
+# ---------- dates and text ----------
+
+def date_said(value: str, words: list[str], meta: list) -> bool:
+    """Each part of dd.mm.yyyy not taken from metadata must be in the quote."""
+    m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", str(value).strip())
+    if not m:
+        return False
+    day, month, year = map(int, m.groups())
+    parts = {
+        "day": [str(day), ordinal(day)] if day <= 31 else [str(day)],
+        "month": [MONTHS[month], str(month), f"{month:02d}"] if 1 <= month <= 12 else [],
+        "year": [str(year), f"twenty {spoken(year % 100)}"],
+    }
+    return all(any(has_phrase(f, words) for f in forms)
+               for part, forms in parts.items() if part not in (meta or []))
+
+
+def text_said(value: str, words: list[str]) -> bool:
+    if NEGATIONS & set(tokens(value)):  # 'none', 'no incidents': any negation supports it
+        return bool(NEGATIONS & set(words))
+    content = content_words(value) or set(tokens(value))
+    return bool(content & set(words))
+
+
+def supported(kind: str, value, quote: str, block: dict) -> bool:
+    words = tokens(quote)
+    if kind == "text":
+        return text_said(value, words)
+    if kind == "date":
+        return date_said(value, words, block.get("from_metadata"))
+    if not isinstance(value, (int, float)):
+        return False
+    if kind == "hours":
+        return number_said(value, words, quote, hours=True) or clock_gap_said(value, words)
+    return number_said(value, words, quote)
+
+
+# ---------- which fields ----------
+
+def quote_of(block: dict) -> str:
+    """The block's source_quote(s) and followup_quote joined into one string."""
+    parts = []
+    for key in ("source_quote", "followup_quote"):
+        q = block.get(key)
+        parts += q if isinstance(q, list) else [q]
+    return " | ".join(str(p) for p in parts if p)
+
+
+def field_checks(diary: dict) -> list:
+    """(path, container, key, kind, block with the quote) for each required field."""
+    checks = [(f, diary[f], "value", "date" if f == "date" else "text", diary[f])
+              for f in ("date", "site", "author") if isinstance(diary.get(f), dict)]
+    weather = diary.get("weather") or {}
+    checks += [("weather.conditions", weather, "conditions", "text", weather),
+               ("weather.temperature_c", weather, "temperature_c", "number", weather)]
+    checks += personnel_checks(diary.get("personnel") or {})
+    for i, task in enumerate(diary.get("work_performed") or []):
+        checks += [(f"work_performed[{i}].{k}", task, k, kind, task)
+                   for k, kind in (("what", "text"), ("who", "text"),
+                                   ("equipment_materials", "text"), ("duration_hours", "hours"))]
+    for i, delay in enumerate(diary.get("deviations_delays") or []):
+        checks += [(f"deviations_delays[{i}].{k}", delay, k, kind, delay)
+                   for k, kind in (("description", "text"), ("cause", "text"),
+                                   ("impact_hours", "hours"))]
+    safety = diary.get("safety") or {}
+    checks.append(("safety", safety, "incidents", "text", safety))
+    return [c for c in checks if isinstance(c[1], dict)]
+
+
+def personnel_checks(people: dict) -> list:
+    """Stated total and subcontractor headcounts; a computed total is not checked."""
+    checks = []
+    if not people.get("total_is_computed"):
+        checks.append(("personnel.total", people, "total", "number", people))
+    for sub in people.get("subcontractors") or []:
+        if isinstance(sub, dict) and not is_empty(sub.get("company_or_trade")):
+            path = f"personnel.subcontractors[{sub['company_or_trade']}].workers"
+            checks.append((path, sub, "workers", "number", people))
+    return checks
+
+
+# ---------- apply ----------
+
+def clear(container: dict, key: str, kind: str) -> None:
+    container[key] = "" if kind in ("text", "date") else None
+
+
+def copies_what(task: dict) -> bool:
+    """Equipment rule: every content word of equipment_materials is already in `what`."""
+    equip = content_words(task.get("equipment_materials") or "")
+    return bool(equip) and equip <= content_words(task.get("what") or "")
+
+
+def check_evidence(diary: dict, equipment_rule: bool = False) -> tuple[dict, list]:
+    """Return (a copy of diary with unsupported values cleared, [(path, old value, reason)])."""
+    diary = copy.deepcopy(diary)
+    cleared = []
+    for path, container, key, kind, block in field_checks(diary):
+        value = container.get(key)
+        if not is_empty(value) and not supported(kind, value, quote_of(block), block):
+            cleared.append((path, value, "not in quote"))
+            clear(container, key, kind)
+    if equipment_rule:
+        for i, task in enumerate(diary.get("work_performed") or []):
+            if isinstance(task, dict) and copies_what(task):
+                cleared.append((f"work_performed[{i}].equipment_materials",
+                                task["equipment_materials"], "copy of what"))
+                task["equipment_materials"] = ""
+    return diary, cleared

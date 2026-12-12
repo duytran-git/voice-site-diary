@@ -3,6 +3,8 @@
 Usage: .venv/bin/python prototype/pipeline.py data/audio/a1.mp3
 Writes prototype/out/<name>.json (transcript) and prototype/out/<name>_diary.json,
 prints seconds per step + total, and how many source_quotes are in the transcript.
+The evidence check (prototype/evidence.py) clears values their quote does not support;
+--equipment-rule also clears equipment copied from the task's `what`.
 """
 import argparse
 import json
@@ -11,6 +13,7 @@ import time
 from pathlib import Path
 
 from checker import get_blocks, get_quotes, parse_diary, quote_in_transcript
+from evidence import check_evidence
 from extract import extract
 from transcribe import OUT_DIR, ROOT, save_json, transcribe
 
@@ -18,6 +21,8 @@ from transcribe import OUT_DIR, ROOT, save_json, transcribe
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path, help="path to an audio file, e.g. data/audio/a1.mp3")
+    parser.add_argument("--equipment-rule", action="store_true",
+                        help="also clear equipment_materials copied from the task's `what`")
     return parser.parse_args()
 
 
@@ -70,8 +75,9 @@ def main():
 
     step = time.perf_counter()
     diary = parse_or_exit(raw, OUT_DIR / f"{args.audio.stem}_diary.raw.txt")
+    diary, cleared = check_evidence(diary, equipment_rule=args.equipment_rule)
     save_json(diary, out_path)
-    timings["parse+save"] = time.perf_counter() - step
+    timings["parse+evidence+save"] = time.perf_counter() - step
 
     step = time.perf_counter()
     found, total, problems = count_quotes(diary, transcript)
@@ -80,10 +86,12 @@ def main():
 
     print(f"Saved {out_path.relative_to(ROOT)}")
     for name, seconds in timings.items():
-        print(f"{name:<14}{seconds:6.1f} s")
+        print(f"{name:<20}{seconds:6.1f} s")
     print(f"{found}/{total} source_quotes found in transcript")
     for problem in problems:
         print(f"  problem: {problem}")
+    for path, value, reason in cleared:
+        print(f"  evidence cleared ({reason}): {path} = {value!r}")
 
 
 if __name__ == "__main__":
