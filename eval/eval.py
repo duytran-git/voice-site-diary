@@ -76,11 +76,15 @@ def extract_run(folder, scenarios: list, version: str) -> None:
         print(f"saved {path.relative_to(ROOT)}", flush=True)
 
 
-def check_saved(folders: list, scenarios: list) -> None:
+def check_saved(folders: list, scenarios: list, score_only: bool) -> None:
     missing = [f"{f.name}/{s['id']}" for f in folders for s in scenarios
                if not (f / f"{s['id']}.json").exists()]
-    if missing:
-        sys.exit(f"Missing replies, run again without --score-only: {', '.join(missing)}")
+    if not missing:
+        return
+    how = ("run again without --score-only to fetch them" if score_only else
+           "Groq calls failed (see out/eval/<version>/failures.jsonl); "
+           "run the same command again later to resume")
+    sys.exit(f"Missing replies: {', '.join(missing)}\n{how}")
 
 
 def score_scenario(s: dict, raw: str) -> dict:
@@ -124,7 +128,7 @@ def main():
     if not args.score_only:
         for folder in folders:
             extract_run(folder, scenarios, args.version)
-    check_saved(folders, scenarios)
+    check_saved(folders, scenarios, args.score_only)
     runs = [score_run(f, scenarios) for f in folders]
     RESULTS.mkdir(exist_ok=True)
     info = {"date": date.today().isoformat(), "version": args.version, "model": MODEL,
