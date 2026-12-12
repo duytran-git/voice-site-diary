@@ -221,3 +221,17 @@ Preview, runs 1-2 (mean), before -> after:
 | Invented values | 1.7% -> 1.7% | 1.6% -> 1.6% |
 | Field F1 | 80.9% -> 81.0% | 85.2% -> 85.3% |
 | Question metrics | unchanged | unchanged |
+
+## Template follow-up questions instead of LLM-worded
+
+Follow-up questions come from fixed templates in `prototype/followup.py`, ranked
+safety -> personnel -> delays -> work -> weather, max 3. Rejected: letting the LLM word
+the questions. Why:
+
+- deterministic: the same missing fields always give the same questions;
+- testable offline: unit tests and the eval score questions without Groq calls;
+- no tokens: questions cost nothing against the 200k tokens/day free tier;
+- can't add facts: a template only names the missing field and the diary item it
+  belongs to, so a question can't introduce a value that isn't in the diary.
+
+LLM-worded questions stay on the roadmap (`docs/roadmap.md`).

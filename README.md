@@ -71,7 +71,8 @@ audio ──► Whisper (Groq, whisper-large-v3-turbo) ──► transcript ◄�
 - **Evidence check in code, before the questions.** Rejected: more extraction prompt rules
   (prompt v3 → v4 still asked the right questions in only 2/5 scenarios). Why: a value whose
   quote doesn't support it is cleared, so the agent asks about it instead of keeping a
-  guess. This raised the right-question rate from 2/5 to 4/5 (median of 3 runs,
+  guess. Right questions went from 2/5 to 4/5 on the 5 dev scenarios in the follow-up
+  question check (median of 3 runs; small sample; 7 of the 10 dev scenarios need questions,
   `docs/decisions.md`).
 - **Holdout used exactly once, on a tagged commit.** Rejected: checking the test set while
   tuning. Why: prompts and rules were tuned on the 10 dev scenarios only, so a single run
