@@ -68,3 +68,14 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - Evidence check on saved runs (no Groq): `.venv/bin/python prototype/compare_runs.py --evidence v4` (off / base / base + equipment rule)
 - Test (no Groq): `.venv/bin/python -m unittest discover -s prototype -p "test_*.py"`
 - Eval: not defined yet. Add it here once it exists.
+
+## Day report template
+
+```
+DAY <n> REPORT
+Done: <which task cards are done, which commits>
+Numbers: <dev metrics if any, e.g. completeness 72% -> 85%>
+Problems: <remaining bugs, things I don't understand yet>
+Decisions: <what was chosen and why>
+Questions for tomorrow: <what needs deciding>
+```
