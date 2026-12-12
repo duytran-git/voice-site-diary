@@ -16,6 +16,11 @@ One rule per field type, never per scenario. Matching is exact whole words
           ("they", "our guys") cannot be checked, so the value is kept
 Equipment rule (on by default, config b): equipment_materials whose content words are all in the
 task's `what` is a copy of the task, not evidence, so it is cleared too.
+Vague quantity: a subcontractor headcount is cleared when the part of the personnel quote
+naming that company says "a couple", "a few", "several" or "some" and no number for it
+("a couple of guys from Sub-F Cooling" is not 2); a stated total likewise, on the whole
+quote. A number given in a follow-up answer is kept.
+Generic supplier: deliveries supplier made only of generic nouns ("the supplier") is cleared.
 """
 import copy
 import re
@@ -257,6 +262,66 @@ def all_quotes(diary: dict) -> str:
     return " | ".join(q for q in map(quote_of, blocks) if q)
 
 
+# ---------- vague quantities and generic suppliers ----------
+
+VAGUE = ("a couple", "couple of", "a few", "several", "some")
+GENERIC_SUPPLIER = {"supplier", "suppliers", "vendor", "company", "contractor", "subcontractor"}
+
+
+def joined(block: dict, key: str) -> str:
+    value = block.get(key) or ""
+    return " | ".join(value) if isinstance(value, list) else str(value)
+
+
+def is_vague(text: str) -> bool:
+    words = tokens(text)
+    return any(has_phrase(v, words) for v in VAGUE)
+
+
+def company_parts(quote: str, company: str) -> list[str]:
+    """Clauses of the quote (split at , ; . | and 'and') that name the company."""
+    stems = {w[:4] for w in content_words(company) if len(w) >= 4 and not w.startswith("sub")}
+    parts = re.split(r"[,;.|]|\band\b", quote.lower())
+    return [p for p in parts if stems & {w[:4] for w in tokens(p) if len(w) >= 4}]
+
+
+def vague_count(value, text: str) -> bool:
+    """The text is vague about a number and does not say it."""
+    return is_vague(text) and not number_said(value, tokens(text), text)
+
+
+def clear_vague_counts(diary: dict) -> list:
+    """Vague-quantity rule for subcontractor headcounts and a stated total."""
+    people, cleared = diary.get("personnel") or {}, []
+    quote, answer = joined(people, "source_quote"), joined(people, "followup_quote")
+    for sub in people.get("subcontractors") or []:
+        value = sub.get("workers") if isinstance(sub, dict) else None
+        if not isinstance(value, (int, float)) or number_said(value, tokens(answer), answer):
+            continue
+        parts = company_parts(quote, str(sub.get("company_or_trade") or ""))
+        if parts and any(is_vague(p) for p in parts) and not any(
+                number_said(value, tokens(p), p) for p in parts):
+            cleared.append((f"personnel.subcontractors[{sub['company_or_trade']}].workers",
+                            value, "vague quantity"))
+            sub["workers"] = None
+    total = people.get("total")
+    if (isinstance(total, (int, float)) and not people.get("total_is_computed")
+            and not number_said(total, tokens(answer), answer) and vague_count(total, quote)):
+        cleared.append(("personnel.total", total, "vague quantity"))
+        people["total"] = None
+    return cleared
+
+
+def clear_generic_suppliers(diary: dict) -> list:
+    cleared = []
+    for i, item in enumerate(diary.get("deliveries") or []):
+        words = content_words(item.get("supplier") or "") if isinstance(item, dict) else set()
+        if words and words <= GENERIC_SUPPLIER:
+            cleared.append((f"deliveries[{i}].supplier", item["supplier"], "generic supplier"))
+            item["supplier"] = ""
+    return cleared
+
+
 def check_evidence(diary: dict, equipment_rule: bool = True) -> tuple[dict, list]:
     """Return (a copy of diary with unsupported values cleared, [(path, old value, reason)])."""
     diary = copy.deepcopy(diary)
@@ -273,4 +338,5 @@ def check_evidence(diary: dict, equipment_rule: bool = True) -> tuple[dict, list
                 cleared.append((f"work_performed[{i}].equipment_materials",
                                 task["equipment_materials"], "copy of what"))
                 task["equipment_materials"] = ""
+    cleared += clear_vague_counts(diary) + clear_generic_suppliers(diary)
     return diary, cleared

@@ -16,3 +16,6 @@ Ideas for later, not implemented yet.
 - Try Whisper prompt / `--vocab` with the site and company names, compared with the WER 4.4% baseline (`results/wer.md`, no prompt)
 - Entity error rate: count the WER errors that hit names, companies and numbers separately from other words
 - Split `answers.ask_and_merge` into pure `merge_answers(diary, answers)` + CLI prompting, so the UI doesn't fake `input()`
+- `safety.toolbox_talk` filled from a safety walk (dev-004, all 3 runs): needs a rule that isn't dev-specific; a keyword rule ("toolbox") was dropped as too narrow
+- `who` copies guessed numbers: dev-010 runs 1 and 3 wrote "Sub-F Cooling (2 men)" from "a couple of guys"; the vague-quantity rule clears the headcount but not the number inside `who`
+- dev-010 drops the temperature ("Minus twenty this morning") in all 3 runs, so the agent asks a forbidden weather question; check whether a leading negative number word is lost in extraction
