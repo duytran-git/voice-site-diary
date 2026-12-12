@@ -63,4 +63,5 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - R2 rule check on gold (no Groq): `.venv/bin/python prototype/r2_gold_check.py`
 - Transcribe (Groq Whisper): `.venv/bin/python prototype/transcribe.py data/audio/a1.mp3` (writes `prototype/out/a1.json`)
 - Pipeline (audio -> diary): `.venv/bin/python prototype/pipeline.py data/audio/a1.mp3` (writes `prototype/out/a1_diary.json`)
+- Compare run 2 vs current extractions (no Groq): `.venv/bin/python prototype/compare_runs.py`
 - Test, eval: not defined yet. Add each here once it exists.

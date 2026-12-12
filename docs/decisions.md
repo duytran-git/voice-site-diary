@@ -44,3 +44,34 @@ Punctuation held to the end with vocab, while without it the last 3 segments had
 One run each, so treat this as a single measurement, not a stable result.
 
 Vocab off by default: it inserted words not in the audio.
+
+## Extraction prompt run 3: 2 new rules
+
+Added to `PROMPT` in `prototype/extract.py`: (a) fill a value only if words in its
+source_quote state it, never guess (phase_status and equipment_materials named);
+(b) go through the transcript task by task, one item per task/delay/delivery/
+subcontractor, don't drop or merge. Run 2 outputs kept in `prototype/out/run2/` and
+`prototype/out/r2/run2/`. Compared with `prototype/compare_runs.py`, one run each, dev only.
+
+| Check | Run 2 | Run 3 |
+|---|---|---|
+| R2 hits | 1/5 (dev-009) | 2/5 (dev-006, dev-009) |
+| R1 quotes OK | 11/11, 9/9, 9/9 | 11/11, 10/10, 10/10 |
+| R2 quotes OK | all OK | dev-006 8/9 (personnel filled, quote empty) |
+| dev-002 phase_status on stair core pour | there | still there |
+| dev-002 phase_status on cable trays | there | gone |
+| dev-003 "hand tools" | there | gone |
+| dev-006 Sub-G Roofing dropped | there | gone |
+| R1 auto rule 5 (gold empty, ext filled) | 0 / 2 / 1 | 0 / 6 / 0 |
+| R1 auto rule 6 (gold filled, ext empty) | 1 / 1 / 4 | 0 / 1 / 5 |
+
+Auto counts match the hand scoring of run 2 except 2 known rows (dev-002 scissor lift
+is follow-up only; dev-003 phase_status "completed" was a Duy override).
+
+New problems from the rules:
+- Rule (b) over-splits: dev-002 heating mats and tarps became its own task (gold has it
+  inside the pour), which is all 4 new rule 5 rows in dev-002 and an extra R2 question.
+- dev-008 dropped its only delay (concrete cancelled), so R2 misses cause + impact_hours.
+- dev-003 personnel.total left empty although "fourteen" is said (rule (a) too strict?).
+
+R2 still FAIL (2/5, need 4). Prompt kept as is for now; next change is Duy's call.

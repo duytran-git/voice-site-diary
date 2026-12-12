@@ -54,7 +54,13 @@ Return one JSON object in exactly this shape:
 - source_quote is copied character for character from the transcript. If the facts
   come from several places, use a list of quotes. If nothing supports the block, use "".
 - There is no recording metadata and there are no follow-up answers. Leave out any
-  part of the date that was not said. Do not guess it."""
+  part of the date that was not said. Do not guess it.
+- Fill a value only if words in the transcript state it, and those words are in the
+  block's source_quote. If nothing states it, leave it empty. Never guess or infer,
+  including phase_status and equipment_materials.
+- Go through the transcript in order, task by task. Every task, delay, delivery and
+  subcontractor that is mentioned gets its own item, even if some of its details are
+  missing. Do not drop or merge any."""
 
 
 INTEGERS = {"own_supervisors", "own_workers", "workers", "total"}
