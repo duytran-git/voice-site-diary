@@ -273,3 +273,33 @@ Story: the scorer fix exposed 5.4% personnel-count guesses; the vague-quantity r
 brought it to 0%. Right questions over the 7 dev scenarios that need questions stay
 median 5/7: dev-010 still fails (guessed number copied into `who`, temperature dropped;
 both on the roadmap).
+
+## Computed total built on a cleared headcount (day 5 fix, before the test run)
+
+**Gap.** After the vague-quantity rule cleared Sub-F Cooling's "a couple" = 2 in dev-010,
+the computed `personnel.total` = 13 stayed in the diary (all 3 runs, ask off). The scorer
+freed a computed total unless it found a subcontractor guess; the cleared count was blank,
+so not a guess, and 13 matched gold by luck: scored correct, not fabricated. The "0.0%
+personnel-count guesses" therefore did not cover a number built on the guess.
+
+**Fix** (Duy approved; found after tagging `final-v0`, which stays as history):
+- Evidence check (`prototype/evidence.py`): a computed total is cleared when any own or
+  subcontractor headcount it is built from was cleared (reason "computed from cleared
+  count"). The headcount question already targets `personnel.total`, so nothing new is asked.
+- Scorer (`eval/metrics.py`): a computed total is a guess when any count behind it is
+  guessed or blank (a listed subcontractor without a count, or an own count gold has).
+  An own count blank in both gold and extraction does not count.
+
+Gold check: no evidence rule clears anything in the 10 gold diaries, full or answers-emptied.
+Rescored on the same 30 saved replies with `eval.py --score-only` (no Groq), ask off / ask on:
+
+| Config | Completeness | Fabrication (all) | Fabrication: personnel counts | Invented | F1 | Questions per diary |
+|---|---|---|---|---|---|---|
+| Before (a80c2a1, `results/dev_scoreboard_a80c2a1.md`) | 76.6% / 89.5% | 0.2% / 0.2% | 0.0% / 0.0% | 1.0% / 1.0% | 81.3% / 85.9% | 1.80 |
+| Total cleared + scorer rule (current) | 76.0% / 89.5% | 0.2% / 0.2% | 0.0% / 0.0% | 1.0% / 1.0% | 81.2% / 85.9% | 1.80 |
+
+Only dev-010 ask off changes (completeness 79% → 74%): the total is now blank, so it is a
+miss instead of a lucky hit. A read-only simulation before the fix (old evidence, total
+counted as a guess) gave personnel 2.8% and completeness 76.0%; with the total cleared, the
+personnel rate stays 0.0% and completeness lands on the same 76.0%. Ask on, questions and
+the free-text spot-check are unchanged.

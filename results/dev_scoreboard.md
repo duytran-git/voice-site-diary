@@ -4,7 +4,7 @@
 
 - Date: 2026-12-12
 - Prompt version: v4 (model `openai/gpt-oss-120b`, temperature 0)
-- Commit: `8639976`
+- Commit: `bc3228d`
 - Evidence check: base + equipment rule (pipeline default)
 - Data: `data/dev_v0.json`, 10 scenarios × 3 runs; invalid JSON replies: 0
 - Command: `.venv/bin/python eval/eval.py --runs 3`
@@ -15,13 +15,13 @@ Each metric is summed over all fields of the 10 scenarios per run; mean / min / 
 
 | Metric | off mean | off min | off max | on mean | on min | on max |
 |---|---|---|---|---|---|---|
-| Completeness (required fields correct) | 76.6% | 74.7% | 78.1% | 89.5% | 87.1% | 91.0% |
+| Completeness (required fields correct) | 76.0% | 74.2% | 77.5% | 89.5% | 87.1% | 91.0% |
 | Fabrication rate (all filled values) | 0.2% | 0.0% | 0.4% | 0.2% | 0.0% | 0.3% |
 |   fabrication: date | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 |   fabrication: personnel counts | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 |   fabrication: hours | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 | Invented values (gold empty, filled) | 1.0% | 0.3% | 2.4% | 1.0% | 0.3% | 2.2% |
-| Field F1 | 81.3% | 80.1% | 82.3% | 85.9% | 84.5% | 86.8% |
+| Field F1 | 81.2% | 79.9% | 82.2% | 85.9% | 84.5% | 86.8% |
 | Needed questions (% of asked) | — | — | — | 90.7% | 83.3% | 94.4% |
 | Questions per diary | — | — | — | 1.80 | 1.80 | 1.80 |
 | must_not_ask questions asked (count) | — | — | — | 1.00 | 1.00 | 1.00 |
@@ -51,4 +51,4 @@ Each metric is summed over all fields of the 10 scenarios per run; mean / min / 
 | dev-007 | 60% | 80% |
 | dev-008 | 76% | 86% |
 | dev-009 | 77% | 93% |
-| dev-010 | 79% | 91% |
+| dev-010 | 74% | 91% |
