@@ -11,7 +11,7 @@ against its verbatim quote and clears what the quote doesn't prove → the agent
 
 **Results at a glance** (dev set: 10 simulated scenarios × 3 runs, gold written by the author)
 
-- Required fields correct: 76.6% without follow-up questions → 89.5% with them
+- Completeness (gold's required values extracted correctly): 76.6% without follow-up questions → 89.5% with them
 - Invented values (gold empty, filled): 1.0% of filled values; guessed personnel counts: 0.0%
 - Speech recognition WER: 4.4% (optimistic: author reading scripted text)
 - Test set (20 unseen scenarios): **TBD**, see [Test set](#test-set-holdout)
@@ -28,6 +28,7 @@ and a diary that guesses those is worse than one that leaves them blank.
 
 > "...two of us supervisors, three own workers, six from Sub-E Power, and **a couple of guys
 > from Sub-F Cooling**. [...] Sub-F Cooling, the killed water guys, pressure tested the roof pipes."
+> ("killed": ASR error for 'chilled', deliberate in the scenario)
 
 1. **Extraction** (LLM) fills the Sub-F Cooling headcount with **2**, quoting that sentence.
 2. **Evidence check** (code) clears it: the quote says "a couple", not a number.
@@ -36,8 +37,8 @@ and a diary that guesses those is worse than one that leaves them blank.
    - *About 'pressure tested the roof pipes': what equipment or materials were used, and how many hours it took?*
    - *What was the weather today: the temperature?* A known miss: "Minus twenty" was said,
      but the extraction dropped it.
-4. **Merge:** the answer "Two." is stored as `followup_quote`. Each diary line shows its quote,
-   or is marked **unconfirmed**.
+4. **Merge:** an answer ("Two." in the eval) is stored as `followup_quote`. Each line shows
+   its quote, or is marked **unconfirmed**.
 
 ## How it works
 
@@ -83,7 +84,7 @@ tuned on dev only; a holdout set of 20 scenarios is kept apart and used once.
 
 **Metrics** (per field, summed over 10 scenarios; mean and min–max over 3 runs)
 
-- *Completeness:* required fields matching gold; free text matches with ≥ 50% of gold's content words.
+- *Completeness:* share of gold's required values extracted correctly; free text needs ≥ 50% of gold's content words.
 - *Fabricated:* quote not verbatim in the transcript or an answer, or a guess (a value gold
   only has from a follow-up answer, filled without one). *Invented:* gold empty, value filled.
 - *With questions* uses simulated answers from gold: it measures which questions are asked and
@@ -136,8 +137,7 @@ echo "GROQ_API_KEY=..." > .env
 .venv/bin/python eval/eval.py --runs 3        # dev scoreboard (Groq)
 ```
 
-Demo page: paste a transcript (e.g. from `data/dev_v0.json`) or upload your own English audio
-(none in the repo), answer up to 3 questions, get the diary with quotes plus JSON.
+Demo page: paste a transcript (e.g. from `data/dev_v0.json`) or upload English audio (none in repo).
 
 ## Built with
 

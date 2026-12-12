@@ -23,3 +23,4 @@ Ideas for later, not implemented yet.
 - Question selection overfit to dev: needed questions 69% on test vs 91% on dev, and 3 must_not_ask questions asked on test (1 per run on dev)
 - Eval-side right-questions metric (all needed fields asked, no must_not_ask) in `eval/eval.py`, so the test set gets it too; today it lives only in `prototype/run_r2.py`
 - Log retries during generation (count and wait per scenario), not only failed calls in `failures.jsonl`
+- CLI accepts a text transcript (no audio needed after clone)
