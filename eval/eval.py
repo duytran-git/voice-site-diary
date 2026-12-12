@@ -3,6 +3,8 @@
 Usage: .venv/bin/python eval/eval.py --runs 3            (Groq: extracts what is not saved yet)
        .venv/bin/python eval/eval.py --runs 3 --score-only   (no Groq: rescore saved replies)
 Raw replies: out/eval/<version>/run<k>/<id>.json (resumable; failed calls go to failures.jsonl).
+On Groq's tokens-per-day 429 it waits as long as Groq asks (+30 s) and retries the same
+scenario; it gives up after 6 hours of waiting in total (eval/patience.py).
 Writes results/dev_scoreboard.md and results/free_text_spotcheck.md.
 Reads data/dev_v0.json only.
 
@@ -25,6 +27,7 @@ from extract import MODEL, PROMPT_VERSION, PROMPTS, ROOT, extract
 from followup import build_questions
 from metrics import question_stats, score_fabrication, score_values
 from missing import find_missing
+from patience import GaveUp, Patience, call_patiently, rate_headers
 from report import write_scoreboard, write_spotcheck
 from simanswers import simulate
 
@@ -53,26 +56,36 @@ def git_commit() -> str:
     return run("rev-parse", "--short", "HEAD").strip() + ("+dirty" if dirty else "")
 
 
-def log_failure(folder, id_: str, error: Exception) -> None:
+def log_failure(folder, id_: str, error: Exception, quiet: bool = False) -> None:
+    """Append one failed call to failures.jsonl, with Groq's rate-limit headers."""
     entry = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "run": folder.name, "id": id_,
-             "error": type(error).__name__, "message": str(error)[:300]}
+             "error": type(error).__name__, "message": str(error)[:300],
+             "headers": rate_headers(error)}
     with open(folder.parent / "failures.jsonl", "a", encoding="utf-8") as log:
         log.write(json.dumps(entry) + "\n")
-    print(f"FAILED {folder.name}/{id_}: {entry['error']}", flush=True)
+    if not quiet:
+        print(f"FAILED {folder.name}/{id_}: {entry['error']}", flush=True)
 
 
-def extract_run(folder, scenarios: list, version: str) -> None:
-    """Save one raw reply per scenario; replies already saved are kept."""
+def extract_run(folder, scenarios: list, version: str, patience: Patience) -> None:
+    """Save one raw reply per scenario; replies already saved are kept.
+    Stops the whole command (sys.exit) when the 6-hour waiting limit is reached."""
     folder.mkdir(parents=True, exist_ok=True)
     for s in scenarios:
         path = folder / f"{s['id']}.json"
         if path.exists():
             continue
+        label = f"{folder.name}/{s['id']}"
+        log = lambda error, id_=s["id"]: log_failure(folder, id_, error, quiet=True)  # noqa: E731
         try:
-            path.write_text(extract(s["transcript"], version))
-        except Exception as error:  # log and go on, a rerun resumes
+            reply = call_patiently(lambda: extract(s["transcript"], version), label, patience, log)
+        except GaveUp:
+            sys.exit(f"Gave up at {label}: 6 hours of waiting for Groq's daily token limit. "
+                     "Saved replies are kept; run the same command again to resume.")
+        except Exception as error:  # any other failure: log and go on, a rerun resumes
             log_failure(folder, s["id"], error)
             continue
+        path.write_text(reply)
         print(f"saved {path.relative_to(ROOT)}", flush=True)
 
 
@@ -126,8 +139,9 @@ def main():
     scenarios = load_scenarios()
     folders = [RUNS_DIR / args.version / f"run{k}" for k in range(1, args.runs + 1)]
     if not args.score_only:
+        patience = Patience()
         for folder in folders:
-            extract_run(folder, scenarios, args.version)
+            extract_run(folder, scenarios, args.version, patience)
     check_saved(folders, scenarios, args.score_only)
     runs = [score_run(f, scenarios) for f in folders]
     RESULTS.mkdir(exist_ok=True)
