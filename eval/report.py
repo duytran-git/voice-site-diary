@@ -91,7 +91,10 @@ def write_scoreboard(path, runs: list, ids: list, info: dict) -> None:
         "(follow-up values included). Free-text match: normalized, ≥ "
         f"{THRESHOLD:.0%} of gold content words (threshold frozen 12.12.2026). "
         "Fabricated = filled value whose block has no quote found verbatim in the transcript "
-        "or in a given answer (`equipment_on_site` has no quote and is not checked).", "",
+        "or in a given answer (`equipment_on_site` has no quote and is not checked), or a guess: "
+        "a value at a gold missing_required path that no answer filled (numbers, and `who` with "
+        "an unsaid number); a guess is never correct. Guess rule added on day 5: not comparable "
+        "with scoreboards before it (`results/dev_scoreboard_7116d6e.md`).", "",
         "## Metrics", "", *metric_table(runs), "",
         "## Invented values by field (sum over runs)", "", *invented_table(runs), "",
         "## Completeness per scenario (mean over runs)", "", *scenario_table(runs, ids), "",
