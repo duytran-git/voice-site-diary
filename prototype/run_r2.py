@@ -1,21 +1,24 @@
 """R2 check: extract 5 dev diaries, find missing fields, ask at most 3 follow-up questions.
 
---check-only      reuse saved diaries in prototype/out/r2, no Groq calls
+--check-only      reuse saved diaries in prototype/out/r2, no Groq calls; prints which
+                  files are scored and the prompt version from out/r2/meta.json
 --show-map        only print the must_not_ask phrase -> paths map
 --base-only       evidence check without the equipment rule (default: base + equipment)
 --no-evidence     skip the evidence check (prototype/evidence.py)
 """
 import json
 import sys
+from datetime import datetime
 
 from checker import has_content, parse_diary
 from evidence import check_evidence
-from extract import MODEL, ROOT, extract
+from extract import MODEL, PROMPT_VERSION, ROOT, extract
 from followup import build_questions, generic, get_value
 from missing import find_missing
 
 IDS = ["dev-002", "dev-006", "dev-007", "dev-008", "dev-009"]
 OUT = ROOT / "prototype" / "out" / "r2"
+META = OUT / "meta.json"  # which prompt/model wrote the saved diaries
 NEEDED = 4  # pass = at least 4 of 5 scenarios
 
 # must_not_ask phrase (text before "(") -> paths no question may target.
@@ -129,6 +132,31 @@ def print_table(rows: list) -> None:
     print(f"\n{'PASS' if passed >= NEEDED else 'FAIL'}: {passed}/{len(rows)} (need {NEEDED})")
 
 
+def write_meta() -> None:
+    """Record which prompt and model wrote the diaries in OUT."""
+    META.write_text(json.dumps({"prompt_version": PROMPT_VERSION, "model": MODEL,
+                                "written_at": datetime.now().isoformat(timespec="seconds")},
+                               indent=2) + "\n")
+
+
+def print_sources() -> None:
+    """Say which saved diaries --check-only scores, so a stale run is not taken as current."""
+    print(f"Scoring saved diaries in {OUT.relative_to(ROOT)} (--check-only, no Groq)")
+    for id_ in IDS:
+        path = OUT / f"{id_}.json"
+        when = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+        print(f"  {path.name:<14}written {when}")
+    if not META.exists():
+        print("  prompt version: UNKNOWN (no meta.json, saved before version tracking; "
+              "re-run without --check-only)")
+        return
+    meta = json.loads(META.read_text())
+    version = meta.get("prompt_version")
+    note = "" if version == PROMPT_VERSION else f"  <-- NOT the current {PROMPT_VERSION}"
+    print(f"  prompt version: {version}, model: {meta.get('model')}, "
+          f"written {meta.get('written_at')}{note}")
+
+
 def evidence_mode() -> str | None:
     if "--no-evidence" in sys.argv:
         return None
@@ -141,12 +169,17 @@ def main():
     if "--show-map" in sys.argv:
         return
     OUT.mkdir(parents=True, exist_ok=True)
+    check_only = "--check-only" in sys.argv
+    if check_only:
+        print_sources()
     diaries = {}
     for id_ in IDS:
         path = OUT / f"{id_}.json"
-        if "--check-only" not in sys.argv:
+        if not check_only:
             path.write_text(extract(scenarios[id_]["transcript"]))
         diaries[id_] = parse_diary(path.read_text())
+    if not check_only:
+        write_meta()
     try:
         rows = [run_one(scenarios[id_], diaries[id_], evidence_mode()) for id_ in IDS]
     except NotImplementedError:
