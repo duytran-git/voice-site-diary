@@ -6,18 +6,27 @@ Raw replies: out/eval/<version>/run<k>/<id>.json (resumable; failed calls go to 
 On Groq's tokens-per-day 429 it waits as long as Groq asks (+30 s) and retries the same
 scenario; it gives up after 6 hours of waiting in total (eval/patience.py).
 Writes results/dev_scoreboard.md and results/free_text_spotcheck.md.
-Reads data/dev_v0.json only.
+Reads data/dev_v0.json only, unless --set test.
+
+--set test: the final holdout run (data/holdout/test_v0.json). Start it only through
+eval/run_final.py, and only when Duy says so (CLAUDE.md "Final test run"). It refuses to run
+unless --runs 1, eval/ prototype/ and the schema are committed, HEAD has a final-* tag and
+results/test_scoreboard.md does not exist yet. Output: out/eval_test/, results/test_*.md.
+--dry-run: checks paths and flags only, never opens the data file, no Groq calls.
 
 Per diary: extract -> evidence check (base + equipment rule) = --ask off diary;
 questions -> simulated gold answers -> merge = --ask on diary (same extraction).
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
 from collections import Counter
 from datetime import date
+
+from dotenv import load_dotenv
 
 import prototype_path  # noqa: F401
 from answers import merge_answers
@@ -31,29 +40,100 @@ from patience import GaveUp, Patience, call_patiently, rate_headers
 from report import write_scoreboard, write_spotcheck
 from simanswers import simulate
 
-DEV = ROOT / "data" / "dev_v0.json"
-RUNS_DIR = ROOT / "out" / "eval"
 RESULTS = ROOT / "results"
+SCHEMA = ROOT / "data" / "diary_schema_v0.json"
+# Per set: data file, raw-reply folder, scoreboard, spot-check file, scoreboard title.
+SETS = {
+    "dev": {"data": ROOT / "data" / "dev_v0.json", "runs_dir": ROOT / "out" / "eval",
+            "scoreboard": RESULTS / "dev_scoreboard.md",
+            "spotcheck": RESULTS / "free_text_spotcheck.md", "title": "Dev scoreboard"},
+    "test": {"data": ROOT / "data" / "holdout" / "test_v0.json",
+             "runs_dir": ROOT / "out" / "eval_test",
+             "scoreboard": RESULTS / "test_scoreboard.md",
+             "spotcheck": RESULTS / "test_free_text_spotcheck.md", "title": "Test scoreboard (final)"},
+}
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--runs", type=int, default=3, help="number of runs (default 3)")
     parser.add_argument("--score-only", action="store_true", help="no Groq calls")
     parser.add_argument("--version", default=PROMPT_VERSION, choices=sorted(PROMPTS))
-    return parser.parse_args()
+    parser.add_argument("--set", default="dev", choices=sorted(SETS), help="dev (default) or test")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="check paths and flags only; never opens the data file")
+    return parser.parse_args(argv)
 
 
-def load_scenarios() -> list:
-    return json.loads(DEV.read_text())["scenarios"]
+def load_scenarios(path) -> list:
+    return json.loads(path.read_text())["scenarios"]
+
+
+def git(*args) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def code_dirty() -> bool:
+    """Uncommitted changes in code or schema (never asks git about data/holdout/)."""
+    return bool(git("status", "--porcelain", "--", "eval", "prototype", "data/dev_v0.json",
+                    "data/diary_schema_v0.json"))
 
 
 def git_commit() -> str:
     """Short HEAD, plus '+dirty' when code or data differ from it."""
-    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout  # noqa: E731
-    dirty = run("status", "--porcelain", "--", "eval", "prototype", "data/dev_v0.json",
-                "data/diary_schema_v0.json").strip()
-    return run("rev-parse", "--short", "HEAD").strip() + ("+dirty" if dirty else "")
+    return git("rev-parse", "--short", "HEAD") + ("+dirty" if code_dirty() else "")
+
+
+def final_tags() -> list:
+    return [t for t in git("tag", "--points-at", "HEAD").split() if t.startswith("final-")]
+
+
+def release_problems(args, paths: dict) -> list:
+    """Why a real --set test run must not start; [] when it may."""
+    problems = []
+    if args.runs != 1:
+        problems.append(f"--runs must be 1 (got {args.runs})")
+    if code_dirty():
+        problems.append("uncommitted changes in eval/, prototype/ or the schema")
+    if not final_tags():
+        problems.append("HEAD has no final-* tag (freeze it: git tag final-v0)")
+    if not args.score_only and paths["scoreboard"].exists():
+        problems.append(f"{paths['scoreboard'].relative_to(ROOT)} exists: the test set runs once")
+    return problems
+
+
+def writable(path) -> bool:
+    """True when path, or its nearest existing parent, can be written."""
+    while not path.exists():
+        path = path.parent
+    return os.access(path, os.W_OK)
+
+
+def dry_run(args, paths: dict) -> None:
+    """Print PASS / FAIL per path and flag check, then exit (1 on any FAIL).
+    The data file is only stat()-ed, never opened. For --set test the release state
+    (tag, clean code, --runs 1, no scoreboard yet) is shown as TODO, enforced in the real run."""
+    load_dotenv(ROOT / ".env")
+    checks = [
+        (f"data file exists: {paths['data'].relative_to(ROOT)}", paths["data"].is_file()),
+        (f"schema exists: {SCHEMA.relative_to(ROOT)}", SCHEMA.is_file()),
+        (f"prompt version: {args.version}", args.version in PROMPTS),
+        ("runs >= 1", args.runs >= 1),
+        ("GROQ_API_KEY is set", args.score_only or bool(os.environ.get("GROQ_API_KEY"))),
+        (f"writable: {paths['runs_dir'].relative_to(ROOT)}/", writable(paths["runs_dir"])),
+        (f"writable: {RESULTS.relative_to(ROOT)}/", writable(RESULTS)),
+    ]
+    for name, ok in checks:
+        print(f"{'PASS' if ok else 'FAIL'}  {name}")
+    if args.set == "test":
+        problems = release_problems(args, paths)
+        for problem in problems:
+            print(f"TODO  {problem}")
+        if not problems:
+            print("READY  release checks pass")
+    failed = sum(not ok for _, ok in checks)
+    print(f"dry run: {'FAIL' if failed else 'PASS'} ({len(checks) - failed}/{len(checks)} checks)")
+    sys.exit(1 if failed else 0)
 
 
 def log_failure(folder, id_: str, error: Exception, quiet: bool = False) -> None:
@@ -134,10 +214,15 @@ def score_run(folder, scenarios: list) -> dict:
     return run
 
 
-def main():
-    args = parse_args()
-    scenarios = load_scenarios()
-    folders = [RUNS_DIR / args.version / f"run{k}" for k in range(1, args.runs + 1)]
+def main(argv=None):
+    args = parse_args(argv)
+    paths = SETS[args.set]
+    if args.dry_run:
+        dry_run(args, paths)
+    if args.set == "test" and (problems := release_problems(args, paths)):
+        sys.exit("Final test run refused:\n- " + "\n- ".join(problems))
+    scenarios = load_scenarios(paths["data"])
+    folders = [paths["runs_dir"] / args.version / f"run{k}" for k in range(1, args.runs + 1)]
     if not args.score_only:
         patience = Patience()
         for folder in folders:
@@ -145,12 +230,14 @@ def main():
     check_saved(folders, scenarios, args.score_only)
     runs = [score_run(f, scenarios) for f in folders]
     RESULTS.mkdir(exist_ok=True)
+    command = f".venv/bin/python eval/eval.py --runs {args.runs}"
     info = {"date": date.today().isoformat(), "version": args.version, "model": MODEL,
             "commit": git_commit(), "invalid": sum(r["invalid"] for r in runs),
-            "command": f".venv/bin/python eval/eval.py --runs {args.runs}"}
-    write_scoreboard(RESULTS / "dev_scoreboard.md", runs, [s["id"] for s in scenarios], info)
-    write_spotcheck(RESULTS / "free_text_spotcheck.md", runs)
-    print(f"Wrote results/dev_scoreboard.md and results/free_text_spotcheck.md "
+            "command": command + (" --set test" if args.set == "test" else ""),
+            "title": paths["title"], "data": paths["data"].relative_to(ROOT)}
+    write_scoreboard(paths["scoreboard"], runs, [s["id"] for s in scenarios], info)
+    write_spotcheck(paths["spotcheck"], runs)
+    print(f"Wrote {paths['scoreboard'].relative_to(ROOT)} and {paths['spotcheck'].relative_to(ROOT)} "
           f"({len(runs)} runs, commit {info['commit']})")
 
 

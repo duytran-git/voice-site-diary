@@ -34,6 +34,27 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - If its contents appear by accident, stop and tell Duy.
 - Never use its contents for tuning prompts or code.
 
+## Final test run
+
+The one run on `data/holdout/test_v0.json`. Only Duy starts it, on day 5.
+Claude does not run `eval/run_final.py` without `--dry-run`.
+
+1. Freeze: dev work done, everything committed, then tag the frozen commit:
+   `git tag final-v0` (the run refuses without a `final-*` tag on HEAD or with
+   uncommitted changes in `eval/`, `prototype/` or the schema).
+2. Dry run: `.venv/bin/python eval/run_final.py --dry-run` prints PASS for all
+   checks and no TODO lines. It only checks paths and flags; it never opens the file.
+3. Morning: start it in the morning, so Groq's daily token budget is fresh and Duy
+   can watch it.
+4. Token budget (manual, no code: the API does not report daily remaining tokens):
+   open the Groq console usage page and check that today's remaining tokens for
+   the model cover at least one full dev run (`eval/eval.py --runs 1`).
+5. One run: `.venv/bin/python eval/run_final.py` (always `--set test --runs 1`).
+   It refuses if `results/test_scoreboard.md` already exists.
+6. After: commit `results/test_scoreboard.md` and
+   `results/test_free_text_spotcheck.md`. No re-runs, no prompt or code tuning
+   on what the test set showed; ideas go to `docs/roadmap.md`.
+
 ## Repo map
 
 | Path | Contents |
@@ -71,6 +92,8 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - Evidence check on saved runs (no Groq): `.venv/bin/python prototype/compare_runs.py --evidence v4` (off / base / base + equipment rule)
 - Test (no Groq): `.venv/bin/python -m unittest discover -s prototype -p "test_*.py"`
 - Eval (dev scoreboard, Groq): `.venv/bin/python eval/eval.py --runs 3` (10 dev scenarios, --ask off and on, writes `results/dev_scoreboard.md` and `results/free_text_spotcheck.md`; raw replies in `out/eval/<version>/run<k>/`, resumable; on Groq's daily token limit it waits and retries, up to 6 h); `--score-only` rescores saved replies without Groq
+- Eval dry run (no Groq, no data read): `.venv/bin/python eval/eval.py --dry-run [--set test]` checks paths and flags only
+- Final test run: see "Final test run" above (`eval/run_final.py`, Duy starts it)
 - Eval tests (no Groq): `.venv/bin/python -m unittest discover -s eval -p "test_*.py"`
 
 ## Day report template

@@ -77,16 +77,16 @@ def scenario_table(runs: list, ids: list) -> list[str]:
 
 def write_scoreboard(path, runs: list, ids: list, info: dict) -> None:
     lines = [
-        "# Dev scoreboard", "",
+        f"# {info.get('title', 'Dev scoreboard')}", "",
         f"> {NOTE}", "",
         f"- Date: {info['date']}",
         f"- Prompt version: {info['version']} (model `{info['model']}`, temperature 0)",
         f"- Commit: `{info['commit']}`",
         f"- Evidence check: base + equipment rule (pipeline default)",
-        f"- Data: `data/dev_v0.json`, {len(ids)} scenarios × {len(runs)} runs; "
+        f"- Data: `{info.get('data', 'data/dev_v0.json')}`, {len(ids)} scenarios × {len(runs)} runs; "
         f"invalid JSON replies: {info['invalid']}",
         f"- Command: `{info['command']}`", "",
-        "Each metric is summed over all fields of the 10 scenarios per run; mean / min / max "
+        f"Each metric is summed over all fields of the {len(ids)} scenarios per run; mean / min / max "
         "are over the runs. Both modes score the same extraction against the full gold diary "
         "(follow-up values included). Free-text match: normalized, ≥ "
         f"{THRESHOLD:.0%} of gold content words (threshold frozen 12.12.2026). "
