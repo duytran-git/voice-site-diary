@@ -1,8 +1,11 @@
 """One command: audio -> transcript (no vocab) -> extraction -> diary JSON.
 
-Usage: .venv/bin/python prototype/pipeline.py data/audio/a1.mp3
-Writes prototype/out/<name>.json (transcript) and prototype/out/<name>_diary.json,
-prints seconds per step + total, and how many source_quotes are in the transcript.
+Usage: .venv/bin/python prototype/pipeline.py data/audio/a1.mp3 [--ask on|off]
+Writes prototype/out/<name>.json (transcript) and prototype/out/<name>_diary.json
+(--ask on: <name>_diary_ask.json), prints seconds per step + total, and how many
+source_quotes are in the transcript.
+--ask on: after the evidence check, ask at most 3 follow-up questions in the terminal
+and merge the typed answers (prototype/answers.py), each kept in followup_quote.
 The evidence check (prototype/evidence.py) clears values their quote does not support;
 by default it also clears equipment copied from the task's `what` (--base-only: not).
 """
@@ -12,6 +15,7 @@ import sys
 import time
 from pathlib import Path
 
+from answers import ask_and_merge
 from checker import get_blocks, get_quotes, parse_diary, quote_in_transcript
 from evidence import check_evidence
 from extract import extract
@@ -23,6 +27,8 @@ def parse_args():
     parser.add_argument("audio", type=Path, help="path to an audio file, e.g. data/audio/a1.mp3")
     parser.add_argument("--base-only", action="store_true",
                         help="don't clear equipment_materials copied from the task's `what`")
+    parser.add_argument("--ask", choices=["on", "off"], default="off",
+                        help="ask follow-up questions in the terminal and merge the answers")
     return parser.parse_args()
 
 
@@ -60,9 +66,24 @@ def count_quotes(diary, transcript):
     return found, total, problems
 
 
+def print_answers(result):
+    """List each answered field with its followup_quote, and what is still missing."""
+    if not result["questions"]:
+        print("No missing required fields: nothing to ask.")
+    print(f"\n{len(result['answered'])} field(s) filled from follow-up answers:")
+    for target, value, quote in result["answered"]:
+        print(f"  {target} = {value!r}  (followup_quote: {quote!r})")
+    still = result["still_missing"]
+    print(f"still missing: {', '.join(still) or 'none'}")
+    for target in {t for t, _, _ in result["answered"]} & set(still):
+        print(f"  ERROR: answered but still missing: {target}")
+
+
 def main():
     args = parse_args()
-    out_path = OUT_DIR / f"{args.audio.stem}_diary.json"
+    suffix = "_diary_ask.json" if args.ask == "on" else "_diary.json"
+    out_path = OUT_DIR / f"{args.audio.stem}{suffix}"
+    result = None
     timings = {}
 
     started = time.perf_counter()
@@ -76,8 +97,14 @@ def main():
     step = time.perf_counter()
     diary = parse_or_exit(raw, OUT_DIR / f"{args.audio.stem}_diary.raw.txt")
     diary, cleared = check_evidence(diary, equipment_rule=not args.base_only)
+    timings["parse+evidence"] = time.perf_counter() - step
+
+    if args.ask == "on":  # merged diary gets find_missing() only, no 2nd evidence check
+        step = time.perf_counter()
+        result = ask_and_merge(diary)
+        diary = result["diary"]
+        timings["ask (incl. typing)"] = time.perf_counter() - step
     save_json(diary, out_path)
-    timings["parse+evidence+save"] = time.perf_counter() - step
 
     step = time.perf_counter()
     found, total, problems = count_quotes(diary, transcript)
@@ -92,6 +119,8 @@ def main():
         print(f"  problem: {problem}")
     for path, value, reason in cleared:
         print(f"  evidence cleared ({reason}): {path} = {value!r}")
+    if result:
+        print_answers(result)
 
 
 if __name__ == "__main__":
