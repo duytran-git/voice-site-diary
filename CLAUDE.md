@@ -19,8 +19,8 @@ and asks follow-up questions when required information is missing.
   Never invent dates, headcounts or hours.
 - Tune prompts on data/dev_v0.json only.
 - Secrets live in .env; never commit or print them.
-- Show a plan before editing files. Keep functions small; Duy is learning Python,
-  so explain non-obvious code in one comment line.
+- Show a plan before editing files. Keep functions small.
+- Claude writes all code. Owner decides design and reviews results.
 - Don't change scope or the schema without Duy's approval.
 
 ## Holdout: hard stop
@@ -61,4 +61,5 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - R1 check: `.venv/bin/python prototype/run_r1.py` (`--check-only` skips Groq)
 - R2 check: `.venv/bin/python prototype/run_r2.py` (`--check-only` skips Groq, `--show-map` prints the must_not_ask map)
 - R2 rule check on gold (no Groq): `.venv/bin/python prototype/r2_gold_check.py`
+- Transcribe (Groq Whisper): `.venv/bin/python prototype/transcribe.py data/audio/a1.mp3` (writes `prototype/out/a1.json`)
 - Test, eval: not defined yet. Add each here once it exists.

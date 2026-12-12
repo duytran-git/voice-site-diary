@@ -23,3 +23,22 @@ Rows decided by rules 3, 5 and 7 were checked by Duy. One override: dev-003
 work_performed[1].phase_status "completed" = correct (transcript says they moved on).
 
 Run 2 result: dev-001 31/3/1/0, dev-002 28/3/1/2, dev-003 42/8/0/1.
+
+## Whisper vocab prompt (SITE_VOCAB)
+
+`prototype/transcribe.py` passes a fixed list of site names and trade terms as
+Whisper's `prompt` (`SITE_VOCAB`). It is on by default; `--no-vocab` turns it off.
+The list is fixed (no per-scenario terms) and was measured once, on a1 (Duy reading
+dev-001), with whisper-large-v3-turbo:
+
+| Error in dev-001 | Without vocab | With vocab |
+|---|---|---|
+| Koivurinne | Kuyvurin | Koiivurin |
+| Sub-A Precast | Subaprakast | Sub-A Precast (fixed) |
+| eight-hour day | A tower day | A tower day |
+| metres | meters | meters |
+
+Result: fixed 1 of 4 errors. Side effect: the prompt leaked into the text
+("from the precast factory" became "from the Koivurinne, Sub-A Precast factory").
+Punctuation held to the end with vocab, while without it the last 3 segments had none.
+One run each, so treat this as a single measurement, not a stable result.
