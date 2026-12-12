@@ -7,8 +7,8 @@ questions when required information is missing.
 
 **Results at a glance** (dev set, 10 scenarios × 3 runs; test set: {{TODO}})
 
-- Completeness (required fields correct): {{DEV_COMPLETENESS_OFF}} without follow-up questions → {{DEV_COMPLETENESS_ON}} with them
-- Invented values (gold empty, extraction filled): {{DEV_INVENTED}}
+- Completeness (required fields correct): 76.6% without follow-up questions → 89.5% with them
+- Invented values (gold empty, extraction filled): 1.0% of filled values; fabricated personnel counts: 0.0%
 - Speech recognition WER: 4.4% (optimistic: author reading scripted text)
 
 ## Problem
@@ -21,7 +21,7 @@ exactly when the diary matters. Speaking the diary is fast, but a transcript isn
 it's unstructured, and it often lacks a headcount, the hours, or the safety status. This
 project turns 1–5 minutes of speech into a diary that follows a fixed schema. Every value
 carries the exact quote it came from, and the agent asks at most 3 questions about what's
-missing. It is designed not to guess; invented values are measured ({{DEV_INVENTED}}).
+missing. It is designed not to guess; invented values are measured (1.0% of filled values on dev).
 
 ## Demo
 
@@ -83,16 +83,39 @@ audio ──► Whisper (Groq, whisper-large-v3-turbo) ──► transcript ◄�
 **Data.** 10 simulated dev scenarios with hand-written gold diaries (complete, missing
 information, noisy speech), and a holdout set of 20 scenarios, used once at the end.
 
-**Dev scoreboard** ([results/dev_scoreboard.md](results/dev_scoreboard.md), 3 runs: mean, min–max)
+**Dev scoreboard.** 3 runs of prompt v4; mean, with min–max over the runs for the current
+scoreboard. Both columns score the same 30 saved replies (no new LLM calls):
+[results/dev_scoreboard.md](results/dev_scoreboard.md) is current,
+[results/dev_scoreboard_7116d6e.md](results/dev_scoreboard_7116d6e.md) is the first one.
 
-| Metric | Without questions | With questions |
+| Metric (without / with questions) | First (7116d6e) | Current |
 |---|---|---|
-| Completeness (required fields correct) | {{DEV_COMPLETENESS_OFF}} | {{DEV_COMPLETENESS_ON}} |
-| Fabrication rate (filled values without a found quote) | {{DEV_FABRICATION_OFF}} | {{DEV_FABRICATION_ON}} |
-| Invented values (gold empty, filled) | {{DEV_INVENTED_OFF}} | {{DEV_INVENTED_ON}} |
-| Field F1 | {{DEV_F1_OFF}} | {{DEV_F1_ON}} |
-| Needed questions (% of asked) | — | {{DEV_Q_NEEDED}} |
-| Questions per diary | — | {{DEV_Q_PER_DIARY}} |
+| Completeness (required fields correct) | 77.0% / 89.7% | **76.6%** (74.7–78.1) / **89.5%** (87.1–91.0) |
+| Fabrication rate (all filled values) | 0.0% / 0.0% | 0.2% (0.0–0.4) / 0.2% (0.0–0.3) |
+| Fabrication: personnel counts | 0.0% / 0.0% | 0.0% / 0.0% |
+| Invented values (gold empty, filled) | 1.4% / 1.3% | 1.0% (0.3–2.4) / 1.0% (0.3–2.2) |
+| Field F1 | 81.6% / 85.9% | 81.3% (80.1–82.3) / 85.9% (84.5–86.8) |
+| Needed questions (% of asked) | — / 90.2% | — / 90.7% (83.3–94.4) |
+| Questions per diary | — / 1.70 | — / 1.80 |
+
+**The metric definition changed between the two columns, so they are not directly
+comparable.** The first scorer judged fabrication per block: if a block's quote was in the
+transcript, every value in it counted as supported. The current scorer adds a guess rule: a
+value that gold only has from a follow-up answer, and that no answer filled, is a guess.
+A guess is never correct and counts as fabricated (numbers, and `who` values with an unsaid
+number).
+
+The scorer fix exposed 5.4% personnel-count guesses (ask off): in dev-010, all 3 runs read
+"a couple of guys from Sub-F Cooling" as 2 workers. The old scorer had counted that as
+correct and not fabricated. The new vague-quantity rule in the evidence check brought it to
+0%: the headcount is cleared, so the agent asks for it. The remaining 0.2% is the same guess
+copied into a task's `who` ("Sub-F Cooling (2 men)"), which is on the roadmap.
+
+| Personnel-count fabrication, ask off | |
+|---|---|
+| First scorer | 0.0% (the guess scored as correct) |
+| Guess rule, old evidence check | 5.4% |
+| Guess rule + vague-quantity rule (current) | 0.0% |
 
 "With questions" uses simulated answers taken from the gold diary. It measures which
 questions are asked and how answers are merged, not how well real answers are understood.

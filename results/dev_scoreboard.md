@@ -4,26 +4,26 @@
 
 - Date: 2026-12-12
 - Prompt version: v4 (model `openai/gpt-oss-120b`, temperature 0)
-- Commit: `da21fde`
+- Commit: `8639976`
 - Evidence check: base + equipment rule (pipeline default)
 - Data: `data/dev_v0.json`, 10 scenarios × 3 runs; invalid JSON replies: 0
 - Command: `.venv/bin/python eval/eval.py --runs 3`
 
-Each metric is summed over all fields of the 10 scenarios per run; mean / min / max are over the runs. Both modes score the same extraction against the full gold diary (follow-up values included). Free-text match: normalized, ≥ 50% of gold content words (threshold frozen 12.12.2026). Fabricated = filled value whose block has no quote found verbatim in the transcript or in a given answer (`equipment_on_site` has no quote and is not checked).
+Each metric is summed over all fields of the 10 scenarios per run; mean / min / max are over the runs. Both modes score the same extraction against the full gold diary (follow-up values included). Free-text match: normalized, ≥ 50% of gold content words (threshold frozen 12.12.2026). Fabricated = filled value whose block has no quote found verbatim in the transcript or in a given answer (`equipment_on_site` has no quote and is not checked), or a guess: a value at a gold missing_required path that no answer filled (numbers, and `who` with an unsaid number); a guess is never correct. Guess rule added on day 5: not comparable with scoreboards before it (`results/dev_scoreboard_7116d6e.md`).
 
 ## Metrics
 
 | Metric | off mean | off min | off max | on mean | on min | on max |
 |---|---|---|---|---|---|---|
-| Completeness (required fields correct) | 77.0% | 74.7% | 78.7% | 89.7% | 86.5% | 91.6% |
-| Fabrication rate (all filled values) | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Completeness (required fields correct) | 76.6% | 74.7% | 78.1% | 89.5% | 87.1% | 91.0% |
+| Fabrication rate (all filled values) | 0.2% | 0.0% | 0.4% | 0.2% | 0.0% | 0.3% |
 |   fabrication: date | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 |   fabrication: personnel counts | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 |   fabrication: hours | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| Invented values (gold empty, filled) | 1.4% | 0.7% | 2.7% | 1.3% | 0.6% | 2.5% |
-| Field F1 | 81.6% | 80.1% | 82.7% | 85.9% | 84.1% | 87.0% |
-| Needed questions (% of asked) | — | — | — | 90.2% | 82.4% | 94.1% |
-| Questions per diary | — | — | — | 1.70 | 1.70 | 1.70 |
+| Invented values (gold empty, filled) | 1.0% | 0.3% | 2.4% | 1.0% | 0.3% | 2.2% |
+| Field F1 | 81.3% | 80.1% | 82.3% | 85.9% | 84.5% | 86.8% |
+| Needed questions (% of asked) | — | — | — | 90.7% | 83.3% | 94.4% |
+| Questions per diary | — | — | — | 1.80 | 1.80 | 1.80 |
 | must_not_ask questions asked (count) | — | — | — | 1.00 | 1.00 | 1.00 |
 | Cap drops (% of gold missing fields) | — | — | — | 1.1% | 0.0% | 3.4% |
 
@@ -31,7 +31,6 @@ Each metric is summed over all fields of the 10 scenarios per run; mean / min / 
 
 | Field | ask off | ask on |
 |---|---|---|
-| `deliveries.supplier` | 3 | 3 |
 | `safety.toolbox_talk` | 3 | 3 |
 | `equipment_on_site` | 2 | 2 |
 | `work_performed.location` | 1 | 1 |
@@ -52,4 +51,4 @@ Each metric is summed over all fields of the 10 scenarios per run; mean / min / 
 | dev-007 | 60% | 80% |
 | dev-008 | 76% | 86% |
 | dev-009 | 77% | 93% |
-| dev-010 | 82% | 93% |
+| dev-010 | 79% | 91% |

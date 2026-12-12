@@ -235,3 +235,41 @@ the questions. Why:
   belongs to, so a question can't introduce a value that isn't in the diary.
 
 LLM-worded questions stay on the roadmap (`docs/roadmap.md`).
+
+## Scorer guess rule and two evidence rules (day 5)
+
+**Scorer hole.** dev-010 says "a couple of guys from Sub-F Cooling". All 3 eval runs
+extracted 2 workers (and a computed total of 13, and `who` = "Sub-F Cooling (2 men)" in
+runs 1 and 3). The first scoreboard (7116d6e) scored this as correct and not fabricated:
+gold has 2 from the follow-up answer, so it is never "gold empty", and fabrication was
+judged per block, so the verbatim personnel quote made every number in it supported.
+
+**Guess rule** (`eval/metrics.py`; Duy approved). A filled value at a gold
+`missing_required` path that no given answer filled is a guess: never correct, counted as
+fabricated. It covers numbers, and `who` values with a number their task quote does not
+say; a `who` holding only what was said stays correct (rule 2 above). A computed total is
+not a guess when none of its headcounts is. This changes the metric definitions, so
+scoreboards before it are not comparable; the first one is kept as
+`results/dev_scoreboard_7116d6e.md`.
+
+**Evidence rules** (`prototype/evidence.py`; Duy approved):
+- vague quantity: clear a subcontractor headcount when the part of the personnel quote
+  naming that company says "a couple" / "a few" / "several" / "some" and no number for it;
+  a stated total likewise; an answered number is kept;
+- generic supplier: clear `deliveries.supplier` made only of generic nouns ("the supplier").
+- Dropped: a toolbox-talk keyword rule (too dev-specific; roadmap).
+
+Gold check (unit test `prototype/test_evidence.py`): neither rule clears anything in the
+10 gold diaries, with or without the answers. Rescored on the same 30 saved replies with
+`eval.py --score-only` (no Groq), ask off / ask on means:
+
+| Config | Completeness | Fabrication (all) | Fabrication: personnel counts | Invented | F1 | Questions per diary |
+|---|---|---|---|---|---|---|
+| First scorer, old evidence (7116d6e) | 77.0% / 89.7% | 0.0% / 0.0% | 0.0% / 0.0% | 1.4% / 1.3% | 81.6% / 85.9% | 1.70 |
+| Guess rule, old evidence | 76.0% / 88.8% | 1.0% / 0.9% | 5.4% / 5.1% | 1.4% / 1.3% | 80.8% / 85.1% | 1.70 |
+| Guess rule + new rules (current) | 76.6% / 89.5% | 0.2% / 0.2% | 0.0% / 0.0% | 1.0% / 1.0% | 81.3% / 85.9% | 1.80 |
+
+Story: the scorer fix exposed 5.4% personnel-count guesses; the vague-quantity rule
+brought it to 0%. Right questions over the 7 dev scenarios that need questions stay
+median 5/7: dev-010 still fails (guessed number copied into `who`, temperature dropped;
+both on the roadmap).
