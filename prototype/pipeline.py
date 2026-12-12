@@ -1,9 +1,10 @@
 """One command: audio -> transcript (no vocab) -> extraction -> diary JSON.
 
 Usage: .venv/bin/python prototype/pipeline.py data/audio/a1.mp3 [--ask on|off]
-Writes prototype/out/<name>.json (transcript) and prototype/out/<name>_diary.json
-(--ask on: <name>_diary_ask.json), prints seconds per step + total, and how many
-source_quotes are in the transcript.
+Writes prototype/out/<name>.json (transcript) and prototype/out/<name>_diary.json,
+prints seconds per step + total, and how many source_quotes are in the transcript.
+--ask on also writes <name>_diary_ask.json: the same extraction after the answers,
+so <name>_diary.json is the before-answers diary of that one run.
 --ask on: after the evidence check, ask at most 3 follow-up questions in the terminal
 and merge the typed answers (prototype/answers.py), each kept in followup_quote.
 The evidence check (prototype/evidence.py) clears values their quote does not support;
@@ -81,8 +82,8 @@ def print_answers(result):
 
 def main():
     args = parse_args()
-    suffix = "_diary_ask.json" if args.ask == "on" else "_diary.json"
-    out_path = OUT_DIR / f"{args.audio.stem}{suffix}"
+    out_path = OUT_DIR / f"{args.audio.stem}_diary.json"
+    ask_path = OUT_DIR / f"{args.audio.stem}_diary_ask.json"
     result = None
     timings = {}
 
@@ -99,19 +100,22 @@ def main():
     diary, cleared = check_evidence(diary, equipment_rule=not args.base_only)
     timings["parse+evidence"] = time.perf_counter() - step
 
+    save_json(diary, out_path)  # before answers
     if args.ask == "on":  # merged diary gets find_missing() only, no 2nd evidence check
         step = time.perf_counter()
         result = ask_and_merge(diary)
         diary = result["diary"]
+        save_json(diary, ask_path)  # after answers, same extraction
         timings["ask (incl. typing)"] = time.perf_counter() - step
-    save_json(diary, out_path)
 
     step = time.perf_counter()
     found, total, problems = count_quotes(diary, transcript)
     timings["check quotes"] = time.perf_counter() - step
     timings["TOTAL"] = time.perf_counter() - started
 
-    print(f"Saved {out_path.relative_to(ROOT)}")
+    print(f"Saved {out_path.relative_to(ROOT)}" + (" (before answers)" if result else ""))
+    if result:
+        print(f"Saved {ask_path.relative_to(ROOT)} (after answers)")
     for name, seconds in timings.items():
         print(f"{name:<20}{seconds:6.1f} s")
     print(f"{found}/{total} source_quotes found in transcript")

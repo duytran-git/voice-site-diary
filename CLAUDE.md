@@ -62,7 +62,7 @@ final eval run (day 5), and only when Duy explicitly starts that run.**
 - R2 check: `.venv/bin/python prototype/run_r2.py` (`--check-only` skips Groq and prints which saved diaries and prompt version it scores, `--show-map` prints the must_not_ask map, `--base-only` / `--no-evidence` set the evidence check (default: base + equipment rule))
 - R2 rule check on gold (no Groq): `.venv/bin/python prototype/r2_gold_check.py`
 - Transcribe (Groq Whisper): `.venv/bin/python prototype/transcribe.py data/audio/a1.mp3` (writes `prototype/out/a1.json`)
-- Pipeline (audio -> diary): `.venv/bin/python prototype/pipeline.py data/audio/a1.mp3` (writes `prototype/out/a1_diary.json`); `--ask on` asks up to 3 follow-up questions in the terminal, merges answers with `followup_quote`, writes `prototype/out/a1_diary_ask.json`
+- Pipeline (audio -> diary): `.venv/bin/python prototype/pipeline.py data/audio/a1.mp3` (writes `prototype/out/a1_diary.json`); `--ask on` asks up to 3 follow-up questions in the terminal, merges answers with `followup_quote`, and also writes `prototype/out/a1_diary_ask.json` (same extraction, after answers)
 - Compare run 2 vs current extractions (no Groq): `.venv/bin/python prototype/compare_runs.py`
 - Repeat a prompt version on dev (Groq): `.venv/bin/python prototype/repeat_runs.py v4 1 2 3`; summary: `.venv/bin/python prototype/compare_runs.py --versions v3 v4`
 - Evidence check on saved runs (no Groq): `.venv/bin/python prototype/compare_runs.py --evidence v4` (off / base / base + equipment rule)
