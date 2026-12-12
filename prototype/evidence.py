@@ -21,6 +21,8 @@ naming that company says "a couple", "a few", "several" or "some" and no number 
 ("a couple of guys from Sub-F Cooling" is not 2); a stated total likewise, on the whole
 quote. A number given in a follow-up answer is kept.
 Generic supplier: deliveries supplier made only of generic nouns ("the supplier") is cleared.
+Computed total: a total_is_computed total is cleared when any headcount it is built from was
+cleared by a rule above (dev-010: 13 included the cleared "a couple" = 2).
 """
 import copy
 import re
@@ -322,6 +324,20 @@ def clear_generic_suppliers(diary: dict) -> list:
     return cleared
 
 
+HEADCOUNT_PATH = re.compile(r"personnel\.(own_supervisors|own_workers|subcontractors\[.+\]\.workers)")
+
+
+def clear_computed_total(diary: dict, cleared: list) -> list:
+    """A computed total is cleared when any headcount it is built from was cleared."""
+    people = diary.get("personnel") or {}
+    if not people.get("total_is_computed") or is_empty(people.get("total")):
+        return []
+    if not any(HEADCOUNT_PATH.fullmatch(path) for path, _, _ in cleared):
+        return []
+    total, people["total"] = people["total"], None
+    return [("personnel.total", total, "computed from cleared count")]
+
+
 def check_evidence(diary: dict, equipment_rule: bool = True) -> tuple[dict, list]:
     """Return (a copy of diary with unsupported values cleared, [(path, old value, reason)])."""
     diary = copy.deepcopy(diary)
@@ -339,4 +355,5 @@ def check_evidence(diary: dict, equipment_rule: bool = True) -> tuple[dict, list
                                 task["equipment_materials"], "copy of what"))
                 task["equipment_materials"] = ""
     cleared += clear_vague_counts(diary) + clear_generic_suppliers(diary)
+    cleared += clear_computed_total(diary, cleared)
     return diary, cleared

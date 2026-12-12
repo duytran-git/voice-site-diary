@@ -1,4 +1,4 @@
-"""Tests for the vague-quantity and generic-supplier rules in evidence.py. No Groq calls."""
+"""Tests for the vague-quantity, generic-supplier and computed-total rules in evidence.py. No Groq calls."""
 import copy
 import json
 import unittest
@@ -8,7 +8,7 @@ from evidence import check_evidence
 from extract import ROOT
 
 QUOTE = "two of us supervisors, three own workers, six from Sub-E Power, and a couple of guys from Sub-F Cooling"
-NEW_REASONS = {"vague quantity", "generic supplier"}
+NEW_REASONS = {"vague quantity", "generic supplier", "computed from cleared count"}
 
 
 def people(sub_f=2, total=13, computed=True, answer=None):
@@ -52,6 +52,26 @@ class VagueQuantityTest(unittest.TestCase):
         self.assertEqual(new_clears(diary), [])
 
 
+class ComputedTotalTest(unittest.TestCase):
+    def test_total_built_on_cleared_count_is_cleared(self):
+        diary, cleared = check_evidence(people())
+        self.assertIn(("personnel.total", 13, "computed from cleared count"), cleared)
+        self.assertIsNone(diary["personnel"]["total"])
+
+    def test_stated_total_is_not_touched_by_this_rule(self):
+        # a stated total is checked on its own quote ("thirteen" is said), not by this rule
+        diary = people(computed=False)
+        diary["personnel"]["source_quote"] += ", thirteen in total"
+        cleared = check_evidence(diary)[1]
+        self.assertNotIn("computed from cleared count", [c[2] for c in cleared])
+        self.assertEqual(check_evidence(diary)[0]["personnel"]["total"], 13)
+
+    def test_total_kept_when_no_count_is_cleared(self):
+        diary, cleared = check_evidence(people(answer="Two."))
+        self.assertEqual(diary["personnel"]["total"], 13)
+        self.assertNotIn("personnel.total", [c[0] for c in cleared])
+
+
 class GenericSupplierTest(unittest.TestCase):
     def test_generic_supplier_cleared(self):
         for value in ("the supplier", "supplier", "Supplier"):
@@ -64,7 +84,8 @@ class GenericSupplierTest(unittest.TestCase):
 
 
 class GoldCheckTest(unittest.TestCase):
-    """The new rules clear nothing in the 10 gold diaries, with or without the answers."""
+    """The new rules (computed total included) clear nothing in the 10 gold diaries,
+    with or without the answers."""
 
     def test_gold_untouched(self):
         scenarios = json.loads((ROOT / "data" / "dev_v0.json").read_text())["scenarios"]
