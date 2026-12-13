@@ -19,3 +19,7 @@ Ideas for later, not implemented yet.
 - `safety.toolbox_talk` filled from a safety walk (dev-004, all 3 runs): needs a rule that isn't dev-specific; a keyword rule ("toolbox") was dropped as too narrow
 - `who` copies guessed numbers: dev-010 runs 1 and 3 wrote "Sub-F Cooling (2 men)" from "a couple of guys"; the vague-quantity rule clears the headcount but not the number inside `who`
 - dev-010 drops the temperature ("Minus twenty this morning") in all 3 runs, so the agent asks a forbidden weather question; check whether a leading negative number word is lost in extraction
+- Vague-quantity rule misses some test phrasings: personnel-count fabrication 1.3% ask off on the test set (0.0% on dev); ask on brings it to 0.0% (`results/test_scoreboard.md`)
+- Question selection overfit to dev: needed questions 69% on test vs 91% on dev, and 3 must_not_ask questions asked on test (1 per run on dev)
+- Eval-side right-questions metric (all needed fields asked, no must_not_ask) in `eval/eval.py`, so the test set gets it too; today it lives only in `prototype/run_r2.py`
+- Log retries during generation (count and wait per scenario), not only failed calls in `failures.jsonl`
