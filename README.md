@@ -12,9 +12,9 @@ against its verbatim quote and clears what the quote doesn't prove → the agent
 **Results at a glance** (dev set: 10 simulated scenarios × 3 runs, gold written by the author)
 
 - Completeness (gold's required values extracted correctly): 76.0% without follow-up questions → 89.5% with them
-- Invented values (gold empty, filled): 1.0% of filled values; guessed personnel counts: 0.0%
+- Invented values (gold empty, filled): 1.0% of filled values; guessed personnel counts: dev 0.0%; test 1.3% without questions, 0.0% with
 - Speech recognition WER: 4.4% (optimistic: author reading scripted text)
-- Test set (20 unseen scenarios, 1 run): completeness held dev level (85.9% → 92.3%) and
+- Test set (20 unseen scenarios, 1 run): completeness held dev level (85.9% without / 92.3% with questions (dev: 76.0% / 89.5%)) and
   fabrication stayed near 0; question choice didn't generalise (needed questions 69% vs 91% on dev).
   See [Test set](#test-set-holdout)
 
@@ -130,7 +130,7 @@ rule changes ([docs/decisions.md](docs/decisions.md)).
 | Field F1 | 83.0% / 85.6% | 81.2% / 85.9% |
 | Needed questions (% of asked) | 69.2% | 90.7% |
 | Questions per diary | 1.30 | 1.80 |
-| Must-not-ask questions asked (count per run) | 3 | 1.0 |
+| Must-not-ask questions asked (per diary) | 0.15 (3 of 20) | 0.10 (1 per run of 10) |
 | Cap drops (% of gold missing fields) | 0.0% | 1.1% |
 | Right questions (all needed, none forbidden) | N/A | median 5/7 |
 
