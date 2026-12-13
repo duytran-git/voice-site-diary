@@ -28,9 +28,42 @@ REQUIRED = {"date.value", "site.value", "author.value", "weather.conditions",
             "work_performed.what", "work_performed.who", "work_performed.equipment_materials",
             "work_performed.duration_hours", "deviations_delays.cause",
             "deviations_delays.impact_hours"}
-# must_not_ask phrases run_r2 has no entry for (dev-004, dev-005).
-NOT_ASK = NOT_ASK_MAP | {"toolbox talk": ["safety.toolbox_talk"],
-                         "delay impact": ["deviations_delays.impact_hours"]}
+TOP_FIELDS = ("date", "site", "author", "weather", "personnel", "work_performed",
+              "deviations_delays", "safety", "inspections", "instructions_received",
+              "deliveries", "equipment_on_site", "unusual_events", "next_day_plan", "attachments")
+# Count rules, not fields: mapped to [] and listed under the scoreboard (Duy, day 5).
+UNSCORED = {"more than one question"}
+# must_not_ask phrases run_r2 has no entry for: dev-004, dev-005, then the holdout phrases
+# found when test scoring crashed (Duy approved, day 5; when unsure, map stricter).
+NOT_ASK = NOT_ASK_MAP | {
+    "toolbox talk": ["safety.toolbox_talk"],
+    "delay impact": ["deviations_delays.impact_hours"],
+    "wind speed": ["weather.wind_ms"],
+    "personnel": ["personnel"],
+    "delay cause or impact": ["deviations_delays.cause", "deviations_delays.impact_hours"],
+    "slab pour duration": ["work_performed.duration_hours"],
+    "name of the facility team person": ["instructions_received.from", "inspections.inspector",
+                                         "work_performed.who"],
+    "anything": list(TOP_FIELDS),
+    "anything except safety": [f for f in TOP_FIELDS if f != "safety"],
+    "more than one question": [],
+}
+
+
+def not_ask_paths(text: str) -> list:
+    """Paths a must_not_ask entry forbids; a phrase NOT_ASK lacks is an error, not a crash."""
+    key = phrase(text)
+    if key not in NOT_ASK:
+        raise ValueError(f"must_not_ask phrase {key!r} has no entry in NOT_ASK (eval/metrics.py)")
+    return NOT_ASK[key]
+
+
+def unmapped_phrases(keys) -> list:
+    return sorted(k for k in keys if k not in NOT_ASK)
+
+
+def unscored_phrases(scenarios: list) -> list:
+    return sorted({phrase(t) for s in scenarios for t in s["must_not_ask"]} & UNSCORED)
 FREE_TEXT = {"text", "who", "none"}
 PERSONNEL_COUNT = re.compile(r"personnel\.(own_supervisors|own_workers|total|subcontractors\[\d+\]\.workers)")
 
@@ -181,7 +214,7 @@ def question_stats(scenario: dict, diary: dict, questions: list, missing: list) 
     """Needed questions, must_not_ask questions, and gold missing fields the cap dropped."""
     gold = scenario["gold_diary"]
     need = {p.lower() for p in scenario["missing_required"]}
-    forbidden = [p for text in scenario["must_not_ask"] for p in NOT_ASK[phrase(text)]]
+    forbidden = [p for text in scenario["must_not_ask"] for p in not_ask_paths(text)]
     to_gold = lambda p: (to_gold_path(p, diary, gold) or "").lower()  # noqa: E731
     asked, counts = set(), Counter(questions=len(questions), gold_missing=len(need))
     for q in questions:

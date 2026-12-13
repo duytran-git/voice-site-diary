@@ -75,6 +75,15 @@ def scenario_table(runs: list, ids: list) -> list[str]:
     return lines
 
 
+def unscored_note(phrases: list) -> list[str]:
+    """Footnote for must_not_ask constraints mapped to no path (count rules)."""
+    if not phrases:
+        return []
+    names = ", ".join(f"'{p}'" for p in phrases)
+    noun = "constraint" if len(phrases) == 1 else "constraints"
+    return [f"{len(phrases)} must_not_ask {noun} ({names}) not scored", ""]
+
+
 def write_scoreboard(path, runs: list, ids: list, info: dict) -> None:
     lines = [
         f"# {info.get('title', 'Dev scoreboard')}", "",
@@ -95,7 +104,7 @@ def write_scoreboard(path, runs: list, ids: list, info: dict) -> None:
         "a value at a gold missing_required path that no answer filled (numbers, and `who` with "
         "an unsaid number); a guess is never correct. Guess rule added on day 5: not comparable "
         "with scoreboards before it (`results/dev_scoreboard_7116d6e.md`).", "",
-        "## Metrics", "", *metric_table(runs), "",
+        "## Metrics", "", *metric_table(runs), "", *unscored_note(info.get("unscored", [])),
         "## Invented values by field (sum over runs)", "", *invented_table(runs), "",
         "## Completeness per scenario (mean over runs)", "", *scenario_table(runs, ids), "",
     ]

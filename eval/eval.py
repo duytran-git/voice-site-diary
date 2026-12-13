@@ -12,7 +12,8 @@ Reads data/dev_v0.json only, unless --set test.
 eval/run_final.py, and only when Duy says so (CLAUDE.md "Final test run"). It refuses to run
 unless --runs 1, eval/ prototype/ and the schema are committed, HEAD has a final-* tag and
 results/test_scoreboard.md does not exist yet. Output: out/eval_test/, results/test_*.md.
---dry-run: checks paths and flags only, never opens the data file, no Groq calls.
+--dry-run: checks paths and flags, and that every must_not_ask phrase of the set maps in
+NOT_ASK; from the data file it keeps only those phrase keys (text before "("). No Groq calls.
 
 Per diary: extract -> evidence check (base + equipment rule) = --ask off diary;
 questions -> simulated gold answers -> merge = --ask on diary (same extraction).
@@ -35,7 +36,8 @@ from evidence import check_evidence
 from extract import MODEL, PROMPT_VERSION, PROMPTS, ROOT, extract
 from followup import build_questions
 from metrics import (answered_paths, find_guesses, guess_counts, question_stats,
-                     score_fabrication, score_values)
+                     score_fabrication, score_values, unmapped_phrases, unscored_phrases)
+from run_r2 import phrase
 from missing import find_missing
 from patience import GaveUp, Patience, call_patiently, rate_headers
 from report import write_scoreboard, write_spotcheck
@@ -62,12 +64,17 @@ def parse_args(argv=None):
     parser.add_argument("--version", default=PROMPT_VERSION, choices=sorted(PROMPTS))
     parser.add_argument("--set", default="dev", choices=sorted(SETS), help="dev (default) or test")
     parser.add_argument("--dry-run", action="store_true",
-                        help="check paths and flags only; never opens the data file")
+                        help="check paths, flags and must_not_ask phrases only")
     return parser.parse_args(argv)
 
 
 def load_scenarios(path) -> list:
     return json.loads(path.read_text())["scenarios"]
+
+
+def must_not_ask_keys(path) -> set:
+    """Only the must_not_ask phrase keys of a data file; nothing else is kept or printed."""
+    return {phrase(t) for s in json.loads(path.read_text())["scenarios"] for t in s["must_not_ask"]}
 
 
 def git(*args) -> str:
@@ -112,7 +119,8 @@ def writable(path) -> bool:
 
 def dry_run(args, paths: dict) -> None:
     """Print PASS / FAIL per path and flag check, then exit (1 on any FAIL).
-    The data file is only stat()-ed, never opened. For --set test the release state
+    From the data file only must_not_ask phrase keys are read (unmapped ones are printed,
+    nothing else). For --set test the release state
     (tag, clean code, --runs 1, no scoreboard yet) is shown as TODO, enforced in the real run."""
     load_dotenv(ROOT / ".env")
     checks = [
@@ -124,6 +132,10 @@ def dry_run(args, paths: dict) -> None:
         (f"writable: {paths['runs_dir'].relative_to(ROOT)}/", writable(paths["runs_dir"])),
         (f"writable: {RESULTS.relative_to(ROOT)}/", writable(RESULTS)),
     ]
+    unmapped = unmapped_phrases(must_not_ask_keys(paths["data"])) if paths["data"].is_file() else []
+    checks.append(("every must_not_ask phrase maps in NOT_ASK"
+                   + (f" (unmapped: {', '.join(map(repr, unmapped))})" if unmapped else ""),
+                   paths["data"].is_file() and not unmapped))
     for name, ok in checks:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")
     if args.set == "test":
@@ -236,7 +248,8 @@ def main(argv=None):
     info = {"date": date.today().isoformat(), "version": args.version, "model": MODEL,
             "commit": git_commit(), "invalid": sum(r["invalid"] for r in runs),
             "command": command + (" --set test" if args.set == "test" else ""),
-            "title": paths["title"], "data": paths["data"].relative_to(ROOT)}
+            "title": paths["title"], "data": paths["data"].relative_to(ROOT),
+            "unscored": unscored_phrases(scenarios)}
     write_scoreboard(paths["scoreboard"], runs, [s["id"] for s in scenarios], info)
     write_spotcheck(paths["spotcheck"], runs)
     print(f"Wrote {paths['scoreboard'].relative_to(ROOT)} and {paths['spotcheck'].relative_to(ROOT)} "

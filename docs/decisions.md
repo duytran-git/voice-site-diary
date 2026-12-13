@@ -303,3 +303,33 @@ miss instead of a lucky hit. A read-only simulation before the fix (old evidence
 counted as a guess) gave personnel 2.8% and completeness 76.0%; with the total cleared, the
 personnel rate stays 0.0% and completeness lands on the same 76.0%. Ask on, questions and
 the free-text spot-check are unchanged.
+
+## Test scoring crashed after generation (day 5, final-v1)
+
+Test scoring crashed after generation; NOT_ASK gained 8 phrases. The replies are from
+`final-v1` (20 in `out/eval_test/v4/run1/`, not touched), scored at the commit tagged
+`final-v1-score` with `eval.py --set test --runs 1 --score-only` (no Groq).
+
+**Why.** 8 of the 14 distinct holdout must_not_ask phrases were unmapped: NOT_ASK was fitted to
+dev phrasing, and `question_stats` crashed with `KeyError: 'wind speed'`. Only the phrase keys
+(text before "(") were read to list them; no scenario content was printed.
+
+**Mappings** (Duy approved; rule used: when unsure, map stricter; no new rules):
+
+| Phrase | Paths no question may target |
+|---|---|
+| wind speed | `weather.wind_ms` |
+| personnel | `personnel` |
+| delay cause or impact | `deviations_delays.cause`, `deviations_delays.impact_hours` |
+| slab pour duration | `work_performed.duration_hours` (every task, like "task durations") |
+| name of the facility team person | `instructions_received.from`, `inspections.inspector`, `work_performed.who` (union, no guessing) |
+| anything | all 15 top-level fields |
+| anything except safety | all top-level fields except `safety` |
+| more than one question | none: a count rule, not a path; the test scoreboard says "1 must_not_ask constraint ('more than one question') not scored" |
+
+Mappings were frozen (committed and tagged) before any test score was computed.
+
+**Guards added.** An unknown phrase now raises a `ValueError` naming the phrase instead of a
+`KeyError`. `--dry-run` checks that every must_not_ask phrase of the set maps; for that it
+now reads only the phrase keys of the holdout (it used to only stat the file), printing
+nothing but unmapped keys.

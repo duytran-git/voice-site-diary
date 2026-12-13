@@ -2,8 +2,10 @@
 import unittest
 
 from match import date_ok, is_correct, kind_of, recall, tokens
-from metrics import (answered_paths, fabrication_group, find_guesses, guess_counts, is_forbidden,
-                     question_stats, score_fabrication, score_values)
+from metrics import (NOT_ASK, TOP_FIELDS, answered_paths, fabrication_group, find_guesses,
+                     guess_counts, is_forbidden, not_ask_paths, question_stats, score_fabrication,
+                     score_values, unscored_phrases)
+from report import unscored_note
 from simanswers import simulate
 from walk import leaves, to_gold_path
 
@@ -110,6 +112,31 @@ class AnswerAndQuestionTest(unittest.TestCase):
         stats = question_stats(SCENARIO, self.diary(), questions, missing)
         self.assertEqual((stats["questions"], stats["needed"], stats["must_not"],
                           stats["cap_dropped"]), (2, 1, 1, 1))
+
+    def test_unknown_must_not_ask_phrase_names_the_phrase(self):
+        with self.assertRaisesRegex(ValueError, "'colour of the crane' has no entry in NOT_ASK"):
+            not_ask_paths("colour of the crane (not said)")
+        scenario = SCENARIO | {"must_not_ask": ["colour of the crane"]}
+        with self.assertRaisesRegex(ValueError, "colour of the crane"):
+            question_stats(scenario, self.diary(), [], [])
+
+    def test_holdout_phrase_mappings(self):
+        self.assertEqual(not_ask_paths("wind speed (stated)"), ["weather.wind_ms"])
+        self.assertEqual(NOT_ASK["anything"], list(TOP_FIELDS))
+        self.assertNotIn("safety", NOT_ASK["anything except safety"])
+        self.assertEqual(len(NOT_ASK["anything except safety"]), len(TOP_FIELDS) - 1)
+        self.assertEqual(NOT_ASK["name of the facility team person"],
+                         ["instructions_received.from", "inspections.inspector", "work_performed.who"])
+        self.assertTrue(is_forbidden("weather", NOT_ASK["anything"]))
+        self.assertFalse(is_forbidden("safety.incidents", NOT_ASK["anything except safety"]))
+
+    def test_unscored_constraint_footnote(self):
+        scenario = SCENARIO | {"must_not_ask": ["more than one question", "weather (stated)"]}
+        self.assertEqual(not_ask_paths("more than one question"), [])
+        self.assertEqual(unscored_phrases([scenario]), ["more than one question"])
+        self.assertEqual(unscored_note(["more than one question"])[0],
+                         "1 must_not_ask constraint ('more than one question') not scored")
+        self.assertEqual(unscored_note([]), [])
 
     def test_parent_target_hits_child_forbidden(self):
         self.assertTrue(is_forbidden("safety", ["safety.toolbox_talk"]))

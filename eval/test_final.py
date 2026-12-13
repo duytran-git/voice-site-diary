@@ -1,7 +1,8 @@
-"""--set test / --dry-run never read data/holdout/. No Groq calls.
+"""--set test / --dry-run never read data/holdout/ beyond must_not_ask phrase keys. No Groq.
 
 Every way to open a file is patched to fail on any path containing 'holdout', so a test
-fails if the holdout would be read, and nothing is read if it would."""
+fails if the holdout would be read, and nothing is read if it would. must_not_ask_keys, the
+one reader the dry run may use, is replaced by a stub."""
 import builtins
 import io
 import pathlib
@@ -26,6 +27,10 @@ def guard(real):
 
 
 class NoHoldoutRead(ExitStack):
+    def __init__(self, keys=("safety", "weather")):
+        super().__init__()
+        self.keys = set(keys)
+
     def __enter__(self):
         super().__enter__()
         self.enter_context(mock.patch.object(builtins, "open", guard(builtins.open)))
@@ -34,13 +39,14 @@ class NoHoldoutRead(ExitStack):
             self.enter_context(mock.patch.object(pathlib.Path, name, guard(getattr(pathlib.Path, name))))
         self.enter_context(mock.patch.object(evaluation, "load_scenarios",
                                              side_effect=HoldoutRead("load_scenarios called")))
+        self.enter_context(mock.patch.object(evaluation, "must_not_ask_keys", return_value=self.keys))
         return self
 
 
-def run(fn, argv):
+def run(fn, argv, keys=("safety", "weather")):
     """Call fn(argv); return (exit code or message, printed text)."""
     out = io.StringIO()
-    with NoHoldoutRead(), redirect_stdout(out), mock.patch.object(evaluation, "Patience",
+    with NoHoldoutRead(keys), redirect_stdout(out), mock.patch.object(evaluation, "Patience",
                                                                  side_effect=HoldoutRead("Groq")):
         try:
             fn(argv)
@@ -64,6 +70,19 @@ class SetTest(unittest.TestCase):
     def test_run_final_dry_run_does_not_read_holdout(self):
         code, text = run(run_final.main, ["--dry-run"])
         self.assertIn("dry run:", text)
+
+    def test_dry_run_checks_must_not_ask_phrases(self):
+        code, text = run(evaluation.main, ["--dry-run", "--set", "test", "--runs", "1"])
+        self.assertIn("PASS  every must_not_ask phrase maps in NOT_ASK", text)
+        code, text = run(evaluation.main, ["--dry-run", "--set", "test", "--runs", "1"],
+                         keys=("safety", "colour of the crane"))
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  every must_not_ask phrase maps in NOT_ASK (unmapped: 'colour of the crane')",
+                      text)
+
+    def test_dev_phrases_all_map(self):
+        keys = evaluation.must_not_ask_keys(evaluation.SETS["dev"]["data"])
+        self.assertEqual(evaluation.unmapped_phrases(keys), [])
 
     def test_real_test_run_refused_without_one_run(self):
         code, _ = run(evaluation.main, ["--set", "test", "--runs", "3"])
