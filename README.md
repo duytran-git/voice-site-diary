@@ -28,6 +28,22 @@ and a diary that guesses those is worse than one that leaves them blank.
 
 ## 30-second demo (dev-010, saved run-1 extraction, steps 2–3 rerun offline)
 
+Screenshots of the demo page on dev-010:
+
+1. An audio file (1:10) loaded and the paste box empty; after **Make diary** the Transcript box shows the dev-010 transcript, and Q1 asks about Sub-F Cooling.
+
+   ![Demo page with the dev-010 transcript](docs/demo/1_input.png)
+
+2. Three follow-up questions; Q1 asks how many workers came from Sub-F Cooling, answered "2", and the other boxes are left blank.
+
+   ![Follow-up questions, Q1 about Sub-F Cooling answered 2](docs/demo/2_followup_sub_f.png)
+
+3. The diary, each line with its source quote; the evidence check cleared Sub-F Cooling = 2 (vague quantity) and the total of 13, and the personnel line now shows Sub-F Cooling 2 with answer: "2". Temperature and the pressure test's equipment and hours are still missing.
+
+   ![Diary lines with source quotes and the answer merged](docs/demo/3_diary_quotes.png)
+
+Audio files are not included in the repo; the demo video shows the voice input, and all scenarios are provided as transcripts.
+
 > "...two of us supervisors, three own workers, six from Sub-E Power, and **a couple of guys
 > from Sub-F Cooling**. [...] Sub-F Cooling, the killed water guys, pressure tested the roof pipes."
 > ("killed": ASR error for 'chilled', deliberate in the scenario)
@@ -39,8 +55,10 @@ and a diary that guesses those is worse than one that leaves them blank.
    - *About 'pressure tested the roof pipes': what equipment or materials were used, and how many hours it took?*
    - *What was the weather today: the temperature?* A known miss: "Minus twenty" was said,
      but the extraction dropped it.
-4. **Merge:** an answer ("Two." in the eval) is stored as `followup_quote`. Each line shows
-   its quote, or is marked **unconfirmed**.
+4. **Merge:** in the eval, a needed question gets the gold value (here 2), and the simulated
+   answer ("Two.") is stored verbatim as `followup_quote`, so the eval measures question choice
+   and merge, not answer parsing. Typed answers (terminal or demo page) must be digits. Each
+   line shows its quote, or is marked **unconfirmed**.
 
 ## How it works
 
@@ -133,6 +151,8 @@ rule changes ([docs/decisions.md](docs/decisions.md)).
 | Must-not-ask questions asked (per diary) | 0.15 (3 of 20) | 0.10 (1 per run of 10) |
 | Cap drops (% of gold missing fields) | 0.0% | 1.1% |
 | Right questions (all needed, none forbidden) | N/A | median 5/7 |
+
+With follow-up on, the eval inserts the gold value for each needed question, so 92.3% assumes answers are parsed perfectly. Live typed answers must be digits.
 
 - *Completeness held dev level.* A single run on n = 20 with no spread, so it is not read as an
   improvement. F1 and fabrication match dev; invalid JSON replies: 0 of 20.

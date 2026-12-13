@@ -24,3 +24,4 @@ Ideas for later, not implemented yet.
 - Eval-side right-questions metric (all needed fields asked, no must_not_ask) in `eval/eval.py`, so the test set gets it too; today it lives only in `prototype/run_r2.py`
 - Log retries during generation (count and wait per scenario), not only failed calls in `failures.jsonl`
 - CLI accepts a text transcript (no audio needed after clone)
+- Answer boxes only accept digits; spoken numbers like 'two' are rejected (prototype/answers.py:28). Found during day 6 demo.
