@@ -14,9 +14,9 @@ against its verbatim quote and clears what the quote doesn't prove → the agent
 - Completeness (gold's required values extracted correctly): 76.0% without follow-up questions → 89.5% with them
 - Invented values (gold empty, filled): 1.0% of filled values; guessed personnel counts: dev 0.0%; test 1.3% without questions, 0.0% with
 - Speech recognition WER: 4.4% (optimistic: author reading scripted text)
-- Test set (20 unseen scenarios, 1 run): completeness held dev level (85.9% without / 92.3% with questions (dev: 76.0% / 89.5%)) and
-  fabrication stayed near 0; question choice didn't generalise (needed questions 69% vs 91% on dev).
-  See [Test set](#test-set-holdout)
+- Test set (20 unseen scenarios, 1 run): completeness held dev level, 85.9% without / 92.3% with
+  questions (dev 76.0% / 89.5%); fabrication stayed near 0; question choice didn't generalise
+  (needed questions 69% vs 91% on dev). See [Test set](#test-set-holdout)
 
 ## Problem
 
