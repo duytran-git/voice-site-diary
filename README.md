@@ -14,7 +14,9 @@ against its verbatim quote and clears what the quote doesn't prove → the agent
 - Completeness (gold's required values extracted correctly): 76.0% without follow-up questions → 89.5% with them
 - Invented values (gold empty, filled): 1.0% of filled values; guessed personnel counts: 0.0%
 - Speech recognition WER: 4.4% (optimistic: author reading scripted text)
-- Test set (20 unseen scenarios): **TBD**, see [Test set](#test-set-holdout)
+- Test set (20 unseen scenarios, 1 run): completeness held dev level (85.9% → 92.3%) and
+  fabrication stayed near 0; question choice didn't generalise (needed questions 69% vs 91% on dev).
+  See [Test set](#test-set-holdout)
 
 ## Problem
 
@@ -111,8 +113,38 @@ tuned on dev only; a holdout set of 20 scenarios is kept apart and used once.
 
 ### Test set (holdout)
 
-> **TBD: not run yet.** One run on the frozen commit `final-v1`: 20 unseen scenarios, same
-> metrics and scorer as dev. Results will go in `results/test_scoreboard.md`.
+One run on the frozen commit `final-v1`: 20 unseen scenarios, same metrics as dev
+([results/test_scoreboard.md](results/test_scoreboard.md)). Scoring crashed after generation on
+must-not-ask phrases the dev-fitted scorer didn't know; the 8 phrases were mapped (stricter when
+unsure) and the saved replies scored at `final-v1-score`, with no new Groq calls and no prompt or
+rule changes ([docs/decisions.md](docs/decisions.md)).
+
+**Extraction and the evidence check held up; question choice didn't generalise.**
+
+| Metric | Test (20 scenarios × 1 run) | Dev (10 × 3 runs, mean) |
+|---|---|---|
+| Completeness, without / with questions | 85.9% / 92.3% | 76.0% / 89.5% |
+| Fabrication, all values | 0.2% / 0.0% | 0.2% / 0.2% |
+| Fabrication: personnel counts | 1.3% / 0.0% | 0.0% / 0.0% |
+| Invented values | 1.3% / 1.3% | 1.0% / 1.0% |
+| Field F1 | 83.0% / 85.6% | 81.2% / 85.9% |
+| Needed questions (% of asked) | 69.2% | 90.7% |
+| Questions per diary | 1.30 | 1.80 |
+| Must-not-ask questions asked (count per run) | 3 | 1.0 |
+| Cap drops (% of gold missing fields) | 0.0% | 1.1% |
+| Right questions (all needed, none forbidden) | N/A | median 5/7 |
+
+- *Completeness held dev level.* A single run on n = 20 with no spread, so it is not read as an
+  improvement. F1 and fabrication match dev; invalid JSON replies: 0 of 20.
+- *Personnel guesses:* 1.3% without questions: the vague-quantity rule misses some test
+  phrasings. The follow-up questions bring it to 0.0%.
+- *Question choice:* only 69% of questions were needed (91% on dev) and 3 hit the must-not-ask
+  list (one must-not-ask constraint, "more than one question", is a count rule and not scored).
+  The question selection is fitted to dev.
+- *Right questions:* N/A. That metric lives in the prototype's R2 check, which runs on dev only;
+  the eval scorer has no equivalent yet (on the [roadmap](docs/roadmap.md)).
+- Free-text spot-check: 19/20 auto-judged correct, not hand-checked
+  ([results/test_free_text_spotcheck.md](results/test_free_text_spotcheck.md)).
 
 ## Limitations
 
