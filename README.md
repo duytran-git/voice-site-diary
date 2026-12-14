@@ -21,7 +21,7 @@ against its verbatim quote and clears what the quote doesn't prove → the agent
 ## Why this matters
 
 - **Evaluation discipline:** separate dev and test sets. Prompts were changed on dev only; the
-  test set was locked, run once on a frozen commit and never used for prompt changes. The gap
+  test set was locked, run once and scored only on frozen commits and never used for prompt changes. The gap
   on needed questions (91% dev vs 69% test) is reported as what it is: the question choice
   overfit to dev.
 - **Spec-driven workflow:** code changes were specified as task tickets and implemented by an
