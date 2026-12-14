@@ -101,6 +101,7 @@ the agent asks instead of keeping a guess; anything still empty after the questi
 **Data.** 10 dev scenarios (complete, missing information, noisy speech) with gold diaries,
 expected follow-ups and must-not-ask lists, all simulated by the author. Prompts and rules were
 tuned on dev only; a holdout set of 20 scenarios is kept apart and used once.
+The holdout set (`data/holdout/test_v0.json`) was never used to tune prompts.
 
 **Metrics** (per field, summed over 10 scenarios; mean and min–max over 3 runs)
 

@@ -5,3 +5,10 @@ __pycache__/
 *:Zone.Identifier
 .vscode/
 data/audio/
+*.wav
+*.m4a
+*.mp3
+*.webm
+*.ogg
+*.flac
+*.aac
