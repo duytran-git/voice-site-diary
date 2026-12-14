@@ -42,7 +42,7 @@ Screenshots of the demo page on dev-010:
 
    ![Diary lines with source quotes and the answer merged](docs/demo/3_diary_quotes.png)
 
-Audio files are not included in the repo; the demo video shows the voice input, and all scenarios are provided as transcripts.
+Audio files are not included in the repo; all scenarios are provided as transcripts.
 
 > "...two of us supervisors, three own workers, six from Sub-E Power, and **a couple of guys
 > from Sub-F Cooling**. [...] Sub-F Cooling, the killed water guys, pressure tested the roof pipes."
