@@ -1,0 +1,10 @@
+{
+  "note": "Simulated audio clips (data/audio/, gitignored) read from dev transcripts. Each clip's reference transcript is that dev scenario's 'transcript'. Mapping verified 12.12.2026 by first sentence.",
+  "clips": {
+    "a1": "dev-001",
+    "a2": "dev-002",
+    "a3": "dev-003",
+    "a4": "dev-004",
+    "a5": "dev-005"
+  }
+}

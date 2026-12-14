@@ -184,3 +184,152 @@ Remaining R2 fails: dev-002 temperature (3-question cap, run 1; roadmap) and dev
 delay not extracted (run 1). Run 2's dev-002 now passes with b).
 Trade-off: the who rule now keeps any value whose quote has "they"/"our"/"guys", so a
 wrong crew in such a sentence is not caught.
+
+## Scorer fixes found in preview, before run 3
+
+Found in the 2-run preview (`results/preview_runs12.md`, not committed) on 12.12.2026,
+before run 3, so no 3-run result was ever scored with the old scorer. Threshold (50% of
+gold content words) unchanged. No Groq calls; runs 1-2 rescored with `--score-only`.
+
+1. Quote matching ignores case and whitespace (`prototype/checker.py`,
+   `quote_in_transcript`, shared by pipeline, R1/R2 checks and eval). Example: dev-003
+   run 2 personnel quote "we had twelve guys on site, no wait, fourteen, ..." vs
+   transcript "We had twelve guys ...": only the capital W differed, yet all 6 personnel
+   values counted as fabricated. Words and punctuation must still match. The evidence
+   check does not use this function: it still clears 0 values in the 10 dev gold diaries
+   (base and base + equipment).
+2. Ordinals become digits in the eval normalizer (`eval/match.py`): first..tenth and
+   1st/2nd/3rd/4th... -> 1..10. Example: spot-check row 15, dev-008 location gold
+   "Floor 4, grid 1-6" vs "fourth floor": before, "fourth" did not match "4" (recall
+   0.2); now recall 0.4, still wrong, as Duy agreed (grid missing).
+   Side effect: dev-003 run 2 location gold "Floor 4, grid A-C" vs "fourth floor" moved
+   wrong -> correct (recall 2/3: the grid letters "A", "C" are under 3 letters, so they are
+   not content words). By the row 15 logic this is a partial value. Not changed; noted for
+   Duy.
+
+Spot-check agreement with Duy (20 free-text verdicts, runs 1-2, ask off):
+scorer v0 20/20 -> after fixes 20/20 (no sampled verdict changed).
+
+Preview, runs 1-2 (mean), before -> after:
+
+| Metric | ask off | ask on |
+|---|---|---|
+| Completeness | 76.1% -> 76.1% | 88.8% -> 88.8% |
+| Fabrication rate | 1.2% -> 0.0% | 1.2% -> 0.0% |
+| Fabrication: personnel counts | 6.8% -> 0.0% | 6.4% -> 0.0% |
+| Fabrication: date, hours | 0.0% -> 0.0% | 0.0% -> 0.0% |
+| Invented values | 1.7% -> 1.7% | 1.6% -> 1.6% |
+| Field F1 | 80.9% -> 81.0% | 85.2% -> 85.3% |
+| Question metrics | unchanged | unchanged |
+
+## Template follow-up questions instead of LLM-worded
+
+Follow-up questions come from fixed templates in `prototype/followup.py`, ranked
+safety -> personnel -> delays -> work -> weather, max 3. Rejected: letting the LLM word
+the questions. Why:
+
+- deterministic: the same missing fields always give the same questions;
+- testable offline: unit tests and the eval score questions without Groq calls;
+- no tokens: questions cost nothing against the 200k tokens/day free tier;
+- can't add facts: a template only names the missing field and the diary item it
+  belongs to, so a question can't introduce a value that isn't in the diary.
+
+LLM-worded questions stay on the roadmap (`docs/roadmap.md`).
+
+## Scorer guess rule and two evidence rules (day 5)
+
+**Scorer hole.** dev-010 says "a couple of guys from Sub-F Cooling". All 3 eval runs
+extracted 2 workers (and a computed total of 13, and `who` = "Sub-F Cooling (2 men)" in
+runs 1 and 3). The first scoreboard (7116d6e) scored this as correct and not fabricated:
+gold has 2 from the follow-up answer, so it is never "gold empty", and fabrication was
+judged per block, so the verbatim personnel quote made every number in it supported.
+
+**Guess rule** (`eval/metrics.py`; Duy approved). A filled value at a gold
+`missing_required` path that no given answer filled is a guess: never correct, counted as
+fabricated. It covers numbers, and `who` values with a number their task quote does not
+say; a `who` holding only what was said stays correct (rule 2 above). A computed total is
+not a guess when none of its headcounts is. This changes the metric definitions, so
+scoreboards before it are not comparable; the first one is kept as
+`results/dev_scoreboard_7116d6e.md`.
+
+**Evidence rules** (`prototype/evidence.py`; Duy approved):
+- vague quantity: clear a subcontractor headcount when the part of the personnel quote
+  naming that company says "a couple" / "a few" / "several" / "some" and no number for it;
+  a stated total likewise; an answered number is kept;
+- generic supplier: clear `deliveries.supplier` made only of generic nouns ("the supplier").
+- Dropped: a toolbox-talk keyword rule (too dev-specific; roadmap).
+
+Gold check (unit test `prototype/test_evidence.py`): neither rule clears anything in the
+10 gold diaries, with or without the answers. Rescored on the same 30 saved replies with
+`eval.py --score-only` (no Groq), ask off / ask on means:
+
+| Config | Completeness | Fabrication (all) | Fabrication: personnel counts | Invented | F1 | Questions per diary |
+|---|---|---|---|---|---|---|
+| First scorer, old evidence (7116d6e) | 77.0% / 89.7% | 0.0% / 0.0% | 0.0% / 0.0% | 1.4% / 1.3% | 81.6% / 85.9% | 1.70 |
+| Guess rule, old evidence | 76.0% / 88.8% | 1.0% / 0.9% | 5.4% / 5.1% | 1.4% / 1.3% | 80.8% / 85.1% | 1.70 |
+| Guess rule + new rules (current) | 76.6% / 89.5% | 0.2% / 0.2% | 0.0% / 0.0% | 1.0% / 1.0% | 81.3% / 85.9% | 1.80 |
+
+Story: the scorer fix exposed 5.4% personnel-count guesses; the vague-quantity rule
+brought it to 0%. Right questions over the 7 dev scenarios that need questions stay
+median 5/7: dev-010 still fails (guessed number copied into `who`, temperature dropped;
+both on the roadmap).
+
+## Computed total built on a cleared headcount (day 5 fix, before the test run)
+
+**Gap.** After the vague-quantity rule cleared Sub-F Cooling's "a couple" = 2 in dev-010,
+the computed `personnel.total` = 13 stayed in the diary (all 3 runs, ask off). The scorer
+freed a computed total unless it found a subcontractor guess; the cleared count was blank,
+so not a guess, and 13 matched gold by luck: scored correct, not fabricated. The "0.0%
+personnel-count guesses" therefore did not cover a number built on the guess.
+
+**Fix** (Duy approved; found after tagging `final-v0`, which stays as history):
+- Evidence check (`prototype/evidence.py`): a computed total is cleared when any own or
+  subcontractor headcount it is built from was cleared (reason "computed from cleared
+  count"). The headcount question already targets `personnel.total`, so nothing new is asked.
+- Scorer (`eval/metrics.py`): a computed total is a guess when any count behind it is
+  guessed or blank (a listed subcontractor without a count, or an own count gold has).
+  An own count blank in both gold and extraction does not count.
+
+Gold check: no evidence rule clears anything in the 10 gold diaries, full or answers-emptied.
+Rescored on the same 30 saved replies with `eval.py --score-only` (no Groq), ask off / ask on:
+
+| Config | Completeness | Fabrication (all) | Fabrication: personnel counts | Invented | F1 | Questions per diary |
+|---|---|---|---|---|---|---|
+| Before (a80c2a1, `results/dev_scoreboard_a80c2a1.md`) | 76.6% / 89.5% | 0.2% / 0.2% | 0.0% / 0.0% | 1.0% / 1.0% | 81.3% / 85.9% | 1.80 |
+| Total cleared + scorer rule (current) | 76.0% / 89.5% | 0.2% / 0.2% | 0.0% / 0.0% | 1.0% / 1.0% | 81.2% / 85.9% | 1.80 |
+
+Only dev-010 ask off changes (completeness 79% → 74%): the total is now blank, so it is a
+miss instead of a lucky hit. A read-only simulation before the fix (old evidence, total
+counted as a guess) gave personnel 2.8% and completeness 76.0%; with the total cleared, the
+personnel rate stays 0.0% and completeness lands on the same 76.0%. Ask on, questions and
+the free-text spot-check are unchanged.
+
+## Test scoring crashed after generation (day 5, final-v1)
+
+Test scoring crashed after generation; NOT_ASK gained 8 phrases. The replies are from
+`final-v1` (20 in `out/eval_test/v4/run1/`, not touched), scored at the commit tagged
+`final-v1-score` with `eval.py --set test --runs 1 --score-only` (no Groq).
+
+**Why.** 8 of the 14 distinct holdout must_not_ask phrases were unmapped: NOT_ASK was fitted to
+dev phrasing, and `question_stats` crashed with `KeyError: 'wind speed'`. Only the phrase keys
+(text before "(") were read to list them; no scenario content was printed.
+
+**Mappings** (Duy approved; rule used: when unsure, map stricter; no new rules):
+
+| Phrase | Paths no question may target |
+|---|---|
+| wind speed | `weather.wind_ms` |
+| personnel | `personnel` |
+| delay cause or impact | `deviations_delays.cause`, `deviations_delays.impact_hours` |
+| slab pour duration | `work_performed.duration_hours` (every task, like "task durations") |
+| name of the facility team person | `instructions_received.from`, `inspections.inspector`, `work_performed.who` (union, no guessing) |
+| anything | all 15 top-level fields |
+| anything except safety | all top-level fields except `safety` |
+| more than one question | none: a count rule, not a path; the test scoreboard says "1 must_not_ask constraint ('more than one question') not scored" |
+
+Mappings were frozen (committed and tagged) before any test score was computed.
+
+**Guards added.** An unknown phrase now raises a `ValueError` naming the phrase instead of a
+`KeyError`. `--dry-run` checks that every must_not_ask phrase of the set maps; for that it
+now reads only the phrase keys of the holdout (it used to only stat the file), printing
+nothing but unmapped keys.

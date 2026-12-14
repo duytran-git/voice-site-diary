@@ -5,3 +5,10 @@ __pycache__/
 *:Zone.Identifier
 .vscode/
 data/audio/
+*.[wW][aA][vV]
+*.[mM]4[aA]
+*.[mM][pP]3
+*.[wW][eE][bB][mM]
+*.[oO][gG][gG]
+*.[fF][lL][aA][cC]
+*.[aA][aA][cC]

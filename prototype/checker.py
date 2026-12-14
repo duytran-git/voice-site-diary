@@ -5,11 +5,17 @@ NOT_COUNTED = {"equipment_on_site"}  # the schema gives it no quote
 NOT_VALUES = {"source_quote", "followup_quote", "from_metadata", "status", "total_is_computed"}
 
 
+def squash(text: str) -> str:
+    """Lowercase, with every run of spaces/newlines turned into one space."""
+    return " ".join(text.lower().split())
+
+
 def quote_in_transcript(quote: str, transcript: str) -> bool:
-    """True if quote appears word for word in transcript."""
+    """True if quote appears word for word in transcript. Case and whitespace are
+    ignored ('we had' matches 'We had'); punctuation and spelling still must match."""
     if quote.strip() == "":
         return False
-    return quote in transcript
+    return squash(quote) in squash(transcript)
 
 
 def parse_diary(text: str) -> dict | None:
