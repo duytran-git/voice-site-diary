@@ -26,13 +26,6 @@ Ideas for later, not implemented yet.
 - CLI accepts a text transcript (no audio needed after clone)
 - Answer boxes only accept digits; spoken numbers like 'two' are rejected (prototype/answers.py:28). Found during day 6 demo.
 
-## v2 candidates (found on holdout, not fixed in v1)
-
-- Question choice did not generalise (needed questions 69% test vs 91% dev).
-- `who` field keeps guessed headcounts (e.g. "Sub-F Cooling (2 men)").
-- Evidence check covers required fields only (`work_phase` unchecked).
-- No retry on unparseable extraction JSON.
-
 Any v2 fix needs a fresh held-out set; v1 test numbers are final and must not be used for tuning.
 
 ## Decisions (day 7)
