@@ -59,6 +59,8 @@ Cost: 2 model calls per diary (Whisper only for audio), about 5.4k tokens for ex
 
 ## Example:
 
+https://github.com/user-attachments/assets/eda18a84-8880-4cce-aa24-e5a296f0a2b5
+
 Original quote: *"...two of us supervisors, three own workers, six from Sub-E Power, and **a couple of guys from Sub-F Cooling**."*
 
 | Step | What happens |
