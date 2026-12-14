@@ -25,3 +25,18 @@ Ideas for later, not implemented yet.
 - Log retries during generation (count and wait per scenario), not only failed calls in `failures.jsonl`
 - CLI accepts a text transcript (no audio needed after clone)
 - Answer boxes only accept digits; spoken numbers like 'two' are rejected (prototype/answers.py:28). Found during day 6 demo.
+
+## v2 candidates (found on holdout, not fixed in v1)
+
+- Question choice did not generalise (needed questions 69% test vs 91% dev).
+- `who` field keeps guessed headcounts (e.g. "Sub-F Cooling (2 men)").
+- Evidence check covers required fields only (`work_phase` unchecked).
+- No retry on unparseable extraction JSON.
+
+Any v2 fix needs a fresh held-out set; v1 test numbers are final and must not be used for tuning.
+
+## Decisions (day 7)
+
+- Demo video cancelled: scenarios are provided as transcripts only.
+- Audio excluded from the repo and its history (`.gitignore` covers audio extensions in any letter case).
+- final-v1 test results frozen at v1.0.
