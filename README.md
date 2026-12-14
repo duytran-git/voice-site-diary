@@ -18,6 +18,16 @@ against its verbatim quote and clears what the quote doesn't prove → the agent
   questions (dev 76.0% / 89.5%); fabrication stayed near 0; question choice didn't generalise
   (needed questions 69% vs 91% on dev). See [Test set](#test-set-holdout)
 
+## Why this matters
+
+- **Evaluation discipline:** separate dev and test sets. Prompts were changed on dev only; the
+  test set was locked, run once on a frozen commit and never used for prompt changes. The gap
+  on needed questions (91% dev vs 69% test) is reported as what it is: the question choice
+  overfit to dev.
+- **Spec-driven workflow:** code changes were specified as task tickets and implemented by an
+  AI coding agent (Claude Code, rules in [CLAUDE.md](CLAUDE.md)); the author set the design and
+  reviewed the results.
+
 ## Problem
 
 A site manager's daily diary (weather, crews, work and hours, delays, safety, deliveries) is
@@ -174,6 +184,7 @@ With follow-up on, the eval inserts the gold value for each needed question, so 
 - `who` copies guessed numbers: "Sub-F Cooling (2 men)" survives after the headcount is cleared.
 - No Finnish: English speech and diaries only.
 - No retry when the extraction's JSON fails to parse.
+- No cloud deployment or monitoring yet (roadmap v2).
 
 More in [docs/roadmap.md](docs/roadmap.md).
 
