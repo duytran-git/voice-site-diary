@@ -25,6 +25,7 @@ Ideas for later, not implemented yet.
 - Log retries during generation (count and wait per scenario), not only failed calls in `failures.jsonl`
 - CLI accepts a text transcript (no audio needed after clone)
 - Answer boxes only accept digits; spoken numbers like 'two' are rejected (prototype/answers.py:28). Found during day 6 demo.
+- Cloud deployment and basic monitoring (out of scope for v1, see CLAUDE.md)
 
 Any v2 fix needs a fresh held-out set; v1 test numbers are final and must not be used for tuning.
 
