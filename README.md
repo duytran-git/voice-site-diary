@@ -141,7 +141,3 @@ Rescore saved replies without calling Groq: add `--score-only`. Unit tests (no A
 - Audio files are not included in the repo; all scenarios are provided as transcripts.
 
 The v2 plan is in [docs/roadmap.md](docs/roadmap.md).
-
-## Who did what
-
-Claude Code wrote all the code. The author designed the system, wrote the task tickets, created the simulated data, wrote the gold answers, set the evaluation rules and reviewed the results.
