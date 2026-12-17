@@ -1,6 +1,8 @@
 # Voice site diary
 
-1. A site manager **speaks** the end-of-day diary instead of typing it.
+## Context
+
+1. A site engineer **speaks** the end-of-day diary instead of typing it.
 2. The system returns a **structured diary** (weather, crews, work, hours, delays, safety, deliveries), and every line carries the **original quote** that was spoken.
 3. Where the speech doesn't prove a value, the system **doesn't guess**. It **asks at most 3 follow-up questions**.
 
