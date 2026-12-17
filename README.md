@@ -127,15 +127,15 @@ Orange = **LLM** (output can differ between runs). Green = **plain code** (same 
 | Step | Done by | What it does | Why this way |
 |---|---|---|---|
 | Whisper | LLM | Speech to text (`whisper-large-v3-turbo`) | Speech recognition is a job AI does well. WER (word error rate: share of words heard wrong, left out or added) 4.4% |
-| Extraction | LLM | Fills the fields following a **JSON schema** (a template that fixes which fields exist and their types). Every value needs a `source_quote`: a verbatim sentence from the transcript | Understanding natural speech is something only an LLM can do |
+| Extraction | LLM | (`gpt-oss-120b`) fills the fields following a **JSON schema** (a template that fixes which fields exist and their types). Every value needs a `source_quote`: a verbatim sentence from the transcript | Understanding natural speech is something only an LLM can do |
 | Evidence check | Code | Compares each value with its quote. If they don't match, the value is **cleared** | LLMs tend to fill gaps with guesses. Code can't be talked out of a rule |
 | Completeness check | Code | Finds required fields that are still empty | So the system knows exactly what to ask |
 | Follow-up questions | Code | Fixed question templates in priority order: safety, personnel, delays, work, weather | Testable, no tokens, and a question can't add made-up facts |
 | Merge answers | Code | Stores each answer with a `followup_quote` | New values stay traceable to their source too |
 
-Cost: 2 model calls per diary (Whisper only for audio), about 5.4k tokens for extraction. Groq free tier. In plain words: one call turns speech into text, one call turns text into the diary. A **token** is a small piece of text (roughly a short word) that LLM providers count for limits and pricing. About 5.4k tokens covers the instructions, the transcript and the reply together.
+Cost: Groq free tier. 2 model calls per diary, (`whisper-large-v3-turbo`) call turns speech into text, (`gpt-oss-120b`) call turns text into the diary. About 5.4k tokens covers the instructions, the transcript and the reply together.
 
-**The LLM handles language; code makes the decisions.** This is the project's agent pattern. The evidence: changing only the prompt (v3 to v4) still asked the right questions in just 2 of 5 scenarios. Adding the evidence check in code raised it to a median of 5 of 7.
+**The LLM handles language; code makes the decisions.** This is the project's agent pattern. The evidence: changing only the prompt (v3 to v4) still asked the right questions in just 2 of 5 scenarios. Adding the evidence check in code raised it to 4 of 5.
 
 ## Example
 
