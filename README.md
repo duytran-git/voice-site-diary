@@ -135,7 +135,7 @@ Orange = **LLM** (output can differ between runs). Green = **plain code** (same 
 
 Cost: Groq free tier. 2 model calls per diary, (`whisper-large-v3-turbo`) call turns speech into text, (`gpt-oss-120b`) call turns text into the diary. About 5.4k tokens covers the instructions, the transcript and the reply together.
 
-**The LLM handles language; code makes the decisions.** This is the project's agent pattern. The evidence: changing only the prompt (v3 to v4) still asked the right questions in just 2 of 5 scenarios. Adding the evidence check in code raised it to 4 of 5.
+**The LLM handles language; code makes the decisions.** This is the project's agent pattern. The evidence: changing only the prompt (v3 to v4) asked the right questions in a median of 2 of 5 test scenarios. Adding the evidence check in code raised it to a median of 4 of 5 (runs: 3, 4, 5).
 
 ## Example
 
