@@ -101,75 +101,68 @@ Known miss: the speaker did say "minus twenty" (the temperature), but extraction
 | Eval and tests | Own eval script (`eval/eval.py`), Python `unittest` | Scores against gold; tests run without API calls |
 | Versioning | Git, git tags `final-v1` and `final-v1-score` | A **git tag** is a fixed label on one commit, so anyone can check which code produced the results |
 
-## Repository map: what each file does
+## Repository map
 
-| Path | What it contains | Who/what uses it |
-|---|---|---|
-| `data/diary_schema_v0.json` | The diary template: fields, which are required, provenance rules, extraction rules | `prototype/extract.py`, the completeness check, the author |
-| `data/dev_v0.json` | 10 dev scenarios: transcript, gold diary, expected questions | Prompt tuning, `eval/eval.py` |
-| `data/holdout/test_v0.json` | The 20 test scenarios (the **holdout**: data kept locked away during development so the final test is fair) | Only the one final run (`eval/run_final.py`) |
-| gold diaries | Stored inside each scenario (`gold_diary`), not as separate files | `eval/eval.py` |
-| `data/audio_refs.json` | Maps audio files to dev transcripts | `eval/wer.py` |
-| `prototype/extract.py` | The extraction prompts (`v3`, `v4`; `v4` is used) and the Groq call | Pipeline, demo, eval |
-| `prototype/transcribe.py` | Speech to text with Whisper | Pipeline, demo |
-| `prototype/evidence.py` | Evidence check: clears values the quote does not prove | Pipeline, demo, eval |
-| `prototype/missing.py`, `followup.py`, `answers.py` | Completeness check, question templates, merging answers | Pipeline, demo, eval |
-| `prototype/render.py` | Diary JSON to Markdown | Pipeline, demo |
-| `prototype/pipeline.py` | Command line: audio to diary | The author |
-| `prototype/test_*.py` | Unit tests (no API calls) | `unittest` |
-| `eval/eval.py` | Scores the pipeline on dev (or test) and writes the scoreboards | The author |
-| `eval/run_final.py` | Guarded one-time run on the test set | The author, once |
-| `eval/wer.py` | Computes WER | The author |
-| `results/dev_scoreboard.md`, `test_scoreboard.md` | Metric tables for dev and test | Readers |
-| `results/free_text_spotcheck.md`, `test_free_text_spotcheck.md` | Manual check of free-text matches | Readers |
-| `results/wer.md`, `token_budget.md` | Speech-recognition errors; token use per diary | Readers |
-| `app.py`, `test_app.py` | Gradio demo page and its tests | The demo |
-| `docs/decisions.md` | Design decisions and the numbers behind them | Readers |
-| `docs/roadmap.md` | Ideas and the v2 plan | Readers |
-| `.env` | Your Groq API key (gitignored: never committed) | `prototype/extract.py`, `prototype/transcribe.py` |
-
-### Structured data explained
-
-**`data/diary_schema_v0.json`** (the template). Trimmed:
-
-```json
-{
-  "version": "0.2",
-  "provenance": { "properties": { "source_quote": "...", "followup_quote": "..." },
-                  "unconfirmed_rule": "A block with empty source_quote and no followup_quote is unconfirmed." },
-  "fields": [ { "id": "date", "label": "Date", "type": "date (dd.mm.yyyy)", "required": true },
-              { "id": "deliveries", "label": "Deliveries", "required": false, ... } ],
-  "extraction_rules": [ "Use only information explicitly stated in the transcript or in follow-up answers.", ... ]
-}
+```text
+voice-site-diary/
+├── app.py                   # Gradio demo page (local web UI)
+├── requirements.txt         # Python libraries to install
+├── .env                     # your Groq key (gitignored, not in repo)
+├── prototype/               # Pipeline: transcribe, extract, check, ask
+│   ├── extract.py           # Prompts (v3, v4) and the LLM call
+│   ├── evidence.py          # Clears values the quote doesn't prove
+│   └── ...                  # Questions, merge, Markdown, unit tests
+├── data/
+│   ├── diary_schema_v0.json # Diary fields and extraction rules
+│   ├── dev_v0.json          # 10 dev scenarios with gold diaries
+│   └── holdout/             # locked test set, never used for tuning
+├── eval/                    # eval.py scores runs; run_final.py: test
+├── results/                 # Scoreboards, WER, token reports
+├── out/                     # Saved model replies (gitignored)
+└── docs/                    # Decisions, roadmap, web page
 ```
 
-- `fields`: the 15 diary fields. `required: true` fields (date, site, author, weather, personnel, work performed, safety) must be filled or asked about. Optional fields (e.g. deliveries) are filled only if mentioned.
-- `source_quote`: the exact words from the transcript that prove a value.
-- `followup_quote`: the exact words from a follow-up answer, when the value came from a question.
-- **unconfirmed**: a block with neither quote. It stays in the diary, marked as not proven.
+"Gitignored": git skips the file, so it never reaches the repo. **Holdout**: test data locked away during development, so the final test is fair. **Unit test**: a check of one small piece of code.
 
-**`data/dev_v0.json`** (dev scenarios). Trimmed, one scenario:
+```mermaid
+flowchart LR
+    A[Transcript<br/>data/dev_v0.json] --> B[prototype/<br/>schema + prompt] --> C[Saved reply<br/>out/eval/] --> D[eval/eval.py<br/>compares with gold] --> E[Scoreboard<br/>results/*.md]
+```
+
+### Structured data
+
+#### `data/diary_schema_v0.json`: the diary template
+
+Lists every diary field and the rules for filling it. Read by the extraction code and the completeness check.
 
 ```json
-{
-  "split": "dev",
-  "scenarios": [ {
-    "id": "dev-001", "category": "complete",
+{ "provenance": { "unconfirmed_rule": "A block with empty source_quote and no followup_quote is unconfirmed.", ... },
+  "fields": [ { "id": "date", "label": "Date", "type": "date (dd.mm.yyyy)", "required": true },
+              { "id": "deliveries", "label": "Deliveries", "required": false, ... } ],
+  "extraction_rules": [ "Use only information explicitly stated in the transcript or in follow-up answers.", ... ] }
+```
+
+- `fields`: the 15 diary fields. Required ones (date, site, author, weather, personnel, work performed, safety) must be filled or asked about; optional ones only if mentioned.
+- `source_quote` / `followup_quote`: the exact words, from the transcript or a follow-up answer, that prove a value.
+- **unconfirmed**: a block with neither quote. It stays in the diary, marked as not proven.
+
+#### `data/dev_v0.json`: dev scenarios and gold diaries
+
+Ten practice scenarios, each a transcript plus its gold diary (the correct answer). Read by `eval/eval.py`.
+
+```json
+{ "split": "dev",
+  "scenarios": [ { "id": "dev-001", "category": "complete",
     "transcript": "Okay, diary for Thursday the tenth of December 2026, Koivurinne Block A. ...",
-    "missing_required": [],
     "gold_diary": { "date": { "value": "10.12.2026", "source_quote": "Thursday the tenth of December 2026" }, ... },
-    "expected_followups": [], "must_not_ask": []
-  } ]
-}
+    "missing_required": [], "expected_followups": [], "must_not_ask": [] } ] }
 ```
 
 - `category`: `complete`, `missing_info` or `noisy` (messy speech, such as self-corrections).
 - `missing_required`: required values the speaker did not give, so the system should ask about them.
-- `gold_diary`: the correct diary, each value with its `source_quote`.
-- `expected_followups`: the questions that should be asked, with a simulated answer used by the eval.
-- `must_not_ask`: questions that would be wrong to ask because the answer was already given.
+- `expected_followups` / `must_not_ask`: questions that should be asked, and ones that would be wrong because the answer was already given.
 
-The test file has the same purpose for the final test. It is not shown here.
+Saved replies (`out/eval/<version>/run<k>/<scenario>.json`) have the same shape as `gold_diary`, so the eval compares them field by field.
 
 ## How it was evaluated
 
